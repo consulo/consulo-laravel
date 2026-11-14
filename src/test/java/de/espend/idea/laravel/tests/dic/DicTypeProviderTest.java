@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.dic;
 
-import com.intellij.patterns.PlatformPatterns;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.pattern.PlatformPatterns;
 import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.psi.elements.Method;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
@@ -22,6 +24,8 @@ public class DicTypeProviderTest extends LaravelLightCodeInsightFixtureTestCase 
     protected String getTestDataPath() {
         return "src/test/java/de/espend/idea/laravel/tests/dic/fixtures";
     }
+
+    @Test
 
     public void testTypeReferences() {
         assertPhpReferenceResolveTo(PhpFileType.INSTANCE, "<?php\n" +

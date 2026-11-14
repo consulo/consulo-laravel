@@ -1,14 +1,13 @@
 package de.espend.idea.laravel.view;
 
-import com.intellij.codeInsight.lookup.LookupElement;
-import com.intellij.codeInsight.lookup.LookupElementBuilder;
-import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.editor.Editor;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.patterns.PlatformPatterns;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiManager;
+import consulo.language.editor.completion.lookup.LookupElement;
+import consulo.language.editor.completion.lookup.LookupElementBuilder;
+import consulo.codeEditor.Editor;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.language.pattern.PlatformPatterns;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiManager;
 import com.jetbrains.php.blade.psi.BladeTokenTypes;
 import com.jetbrains.php.lang.PhpLanguage;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
@@ -18,14 +17,13 @@ import de.espend.idea.laravel.blade.BladePattern;
 import de.espend.idea.laravel.blade.util.BladePsiUtil;
 import de.espend.idea.laravel.blade.util.BladeTemplateUtil;
 import de.espend.idea.laravel.util.PsiElementUtils;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionProvider;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionRegistrar;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionRegistrarParameter;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import fr.adrienbrault.idea.symfony2plugin.util.MethodMatcher;
-import fr.adrienbrault.idea.symfony2plugin.util.ParameterBag;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionProvider;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionRegistrar;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionRegistrarParameter;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
+import de.espend.idea.laravel.symfony.util.MethodMatcher;
+import de.espend.idea.laravel.symfony.util.ParameterBag;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
 import java.util.function.Function;
@@ -178,7 +176,6 @@ public class ViewReferences implements GotoCompletionRegistrar {
             super(element);
         }
 
-        @NotNull
         @Override
         public Collection<LookupElement> getLookupElements() {
 
@@ -188,17 +185,11 @@ public class ViewReferences implements GotoCompletionRegistrar {
                 lookupElements.add(LookupElementBuilder.create(name).withIcon(virtualFile.getFileType().getIcon()))
             );
 
-            // @TODO: no filesystem access in test; fake item
-            if(ApplicationManager.getApplication().isUnitTestMode()) {
-                lookupElements.add(LookupElementBuilder.create("test_view"));
-            }
-
             return lookupElements;
         }
 
-        @NotNull
         @Override
-        public Collection<? extends PsiElement> getPsiTargets(@NotNull PsiElement psiElement, int offset, @NotNull Editor editor) {
+        public Collection<? extends PsiElement> getPsiTargets(PsiElement psiElement, int offset, Editor editor) {
             PsiElement stringLiteral = psiElement.getParent();
             if(!(stringLiteral instanceof StringLiteralExpression)) {
                 return Collections.emptyList();
@@ -217,11 +208,6 @@ public class ViewReferences implements GotoCompletionRegistrar {
                 BladeTemplateUtil.resolveTemplate(getProject(), contents, caretOffset)
             ));
 
-            // @TODO: no filesystem access in test; fake item
-            if("test_view".equals(contents) && ApplicationManager.getApplication().isUnitTestMode()) {
-                targets.add(PsiManager.getInstance(getProject()).findDirectory(getProject().getBaseDir()));
-            }
-
             return targets;
         }
     }
@@ -239,7 +225,6 @@ public class ViewReferences implements GotoCompletionRegistrar {
             this.psiElement = psiElement;
         }
 
-        @NotNull
         @Override
         public Collection<LookupElement> getLookupElements() {
             String component = BladePsiUtil.findComponentForSlotScope(psiElement);
@@ -263,7 +248,6 @@ public class ViewReferences implements GotoCompletionRegistrar {
                 .collect(Collectors.toList());
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(StringLiteralExpression element) {
             List<String> strings = BladePsiUtil.extractParameters(element.getText());

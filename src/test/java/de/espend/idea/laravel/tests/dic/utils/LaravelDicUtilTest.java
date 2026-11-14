@@ -1,7 +1,9 @@
 package de.espend.idea.laravel.tests.dic.utils;
 
-import com.intellij.patterns.PlatformPatterns;
-import com.intellij.util.containers.ContainerUtil;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.pattern.PlatformPatterns;
+import consulo.util.collection.ContainerUtil;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
 import de.espend.idea.laravel.dic.utils.LaravelDicUtil;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
@@ -33,6 +35,7 @@ public class LaravelDicUtilTest extends LaravelLightCodeInsightFixtureTestCase {
     /**
      * @see de.espend.idea.laravel.dic.utils.LaravelDicUtil#getCoreAliases
      */
+    @Test
     public void testGetCoreAliases() {
         assertContainsElements(
             LaravelDicUtil.getCoreAliases(getProject()),
@@ -43,6 +46,7 @@ public class LaravelDicUtilTest extends LaravelLightCodeInsightFixtureTestCase {
     /**
      * @see de.espend.idea.laravel.dic.utils.LaravelDicUtil#getCoreAliasMap
      */
+    @Test
     public void testGetCoreAliasMap() {
 
         Map<String, Collection<String>> map = LaravelDicUtil.getCoreAliasMap(getProject());
@@ -68,6 +72,7 @@ public class LaravelDicUtilTest extends LaravelLightCodeInsightFixtureTestCase {
     /**
      * @see de.espend.idea.laravel.dic.utils.LaravelDicUtil#getServiceProviderMap
      */
+    @Test
     public void testGetServiceProviderMap() {
         Map<String, Collection<String>> map = LaravelDicUtil.getServiceProviderMap(getProject());
         assertContainsElements(map.get("foo"), "DateTime");
@@ -77,6 +82,7 @@ public class LaravelDicUtilTest extends LaravelLightCodeInsightFixtureTestCase {
     /**
      * @see de.espend.idea.laravel.dic.utils.LaravelDicUtil#getDicMap
      */
+    @Test
     public void testGetDicMap() {
         Map<String, Collection<String>> map = LaravelDicUtil.getDicMap(getProject());
         assertContainsElements(map.get("foo"), "DateTime");
@@ -88,6 +94,7 @@ public class LaravelDicUtilTest extends LaravelLightCodeInsightFixtureTestCase {
     /**
      * @see de.espend.idea.laravel.dic.utils.LaravelDicUtil#getDicTargets
      */
+    @Test
     public void testGetDicTargets() {
         PlatformPatterns.psiElement(PhpClass.class).withName("DateTime").accepts(
             ContainerUtil.getFirstItem(LaravelDicUtil.getDicTargets(getProject(), "foo"))

@@ -1,5 +1,7 @@
 package de.espend.idea.laravel.tests.view;
 
+import org.junit.jupiter.api.Test;
+
 import de.espend.idea.laravel.LaravelSettings;
 import de.espend.idea.laravel.tests.LaravelTempCodeInsightFixtureTestCase;
 import de.espend.idea.laravel.view.ViewCollector;
@@ -17,6 +19,7 @@ public class ViewCollectorTempTest extends LaravelTempCodeInsightFixtureTestCase
     /**
      * @see ViewCollector#getPaths
      */
+    @Test
     public void testGetPaths() {
         LaravelSettings.getInstance(getProject()).templatePaths = Collections.singletonList(
             new TemplatePath("custom", "foo", true)
@@ -28,6 +31,7 @@ public class ViewCollectorTempTest extends LaravelTempCodeInsightFixtureTestCase
     /**
      * @see ViewCollector#visitFile
      */
+   @Test
    public void testVisitFile() {
        LaravelSettings.getInstance(getProject()).templatePaths = Collections.singletonList(
            new TemplatePath("custom", "foo", true)

@@ -1,20 +1,19 @@
 package de.espend.idea.laravel.routing;
 
-import com.intellij.codeInsight.lookup.LookupElement;
-import com.intellij.codeInsight.lookup.LookupElementBuilder;
-import com.intellij.patterns.PlatformPatterns;
-import com.intellij.psi.PsiElement;
+import consulo.language.editor.completion.lookup.LookupElement;
+import consulo.language.editor.completion.lookup.LookupElementBuilder;
+import consulo.language.pattern.PlatformPatterns;
+import consulo.language.psi.PsiElement;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
 import de.espend.idea.laravel.LaravelIcons;
 import de.espend.idea.laravel.LaravelProjectComponent;
 import de.espend.idea.laravel.routing.utils.RoutingUtil;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionProvider;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionRegistrar;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionRegistrarParameter;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import fr.adrienbrault.idea.symfony2plugin.util.MethodMatcher;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionProvider;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionRegistrar;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionRegistrarParameter;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
+import de.espend.idea.laravel.symfony.util.MethodMatcher;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -60,7 +59,6 @@ public class RoutingGotoCompletionRegistrar implements GotoCompletionRegistrar {
             super(element);
         }
 
-        @NotNull
         @Override
         public Collection<LookupElement> getLookupElements() {
             Collection<LookupElement> lookupElements = new ArrayList<>();
@@ -70,7 +68,6 @@ public class RoutingGotoCompletionRegistrar implements GotoCompletionRegistrar {
             return lookupElements;
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(StringLiteralExpression element) {
             String contents = element.getContents();

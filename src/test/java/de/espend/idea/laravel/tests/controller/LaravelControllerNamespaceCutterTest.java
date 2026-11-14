@@ -1,5 +1,7 @@
 package de.espend.idea.laravel.tests.controller;
 
+import org.junit.jupiter.api.Test;
+
 import com.jetbrains.php.lang.PhpFileType;
 import de.espend.idea.laravel.LaravelSettings;
 import de.espend.idea.laravel.controller.namespace.LaravelControllerNamespaceCutter;
@@ -21,6 +23,8 @@ public class LaravelControllerNamespaceCutterTest extends LaravelLightCodeInsigh
         return "src/test/java/de/espend/idea/laravel/tests/controller/fixtures";
     }
 
+    @Test
+
     public void testGetDefaultNamespace() {
         myFixture.configureByText(PhpFileType.INSTANCE, "<?php\n" +
             "namespace App\\Providers\n" +
@@ -37,11 +41,15 @@ public class LaravelControllerNamespaceCutterTest extends LaravelLightCodeInsigh
                 -> assertEquals("TestController", processedClassName));
     }
 
+    @Test
+
     public void testGetDefaultNamespaceProvidesFallback() {
         LaravelControllerNamespaceCutter instance = new LaravelControllerNamespaceCutter(getProject(), null);
         instance.cut("App\\Http\\Controllers\\FooController", (processedClassName, prioritised)
                 -> assertEquals("FooController", processedClassName));
     }
+
+    @Test
 
     public void testGetDefaultNamespaceSettingsWins() {
         LaravelSettings.getInstance(getProject()).routerNamespace = "\\Foo";

@@ -1,5 +1,7 @@
 package de.espend.idea.laravel.tests.stubs;
 
+import org.junit.jupiter.api.Test;
+
 import de.espend.idea.laravel.stub.TranslationKeyStubIndex;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 
@@ -27,6 +29,8 @@ public class TranslationKeyStubIndexTest extends LaravelLightCodeInsightFixtureT
     protected String getTestDataPath() {
         return "src/test/java/de/espend/idea/laravel/tests/stubs/fixtures";
     }
+
+    @Test
 
     public void testNamespacesTranslationInIndex() {
         assertIndexContains(TranslationKeyStubIndex.KEY, "messages.foo");

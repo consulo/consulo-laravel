@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.config;
 
-import com.intellij.patterns.PlatformPatterns;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.pattern.PlatformPatterns;
 import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
@@ -22,6 +24,8 @@ public class ConfigAutoCompleteTest extends LaravelLightCodeInsightFixtureTestCa
     protected String getTestDataPath() {
         return "src/test/java/de/espend/idea/laravel/tests/config/fixtures";
     }
+
+    @Test
 
     public void testConfigReferences() {
         assertCompletionContains(

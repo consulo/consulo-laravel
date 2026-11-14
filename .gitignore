@@ -1,4 +1,6 @@
+/.consulo
+!/.consulo/codeStyleSettings.xml
+!/.consulo/runConfigurations
+target/
 out/
 /.idea
-/build
-/.gradle

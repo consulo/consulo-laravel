@@ -1,5 +1,7 @@
 package de.espend.idea.laravel.tests.translation.utils;
 
+import org.junit.jupiter.api.Test;
+
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 import de.espend.idea.laravel.translation.utils.TranslationUtil;
 
@@ -11,6 +13,7 @@ public class TranslationUtilTest extends LaravelLightCodeInsightFixtureTestCase 
     /**
      * @see TranslationUtil#getNamespaceFromFilePath
      */
+    @Test
     public void testGetNamespaceFromFilePath() {
         assertEquals("messages", TranslationUtil.getNamespaceFromFilePath("app/lang/fr_FR/messages.php"));
         assertEquals("messages", TranslationUtil.getNamespaceFromFilePath("app/lang/fr/messages.php"));

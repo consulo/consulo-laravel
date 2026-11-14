@@ -1,7 +1,9 @@
 package de.espend.idea.laravel.tests.blade.util;
 
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
 import com.jetbrains.php.blade.BladeFileType;
 import com.jetbrains.php.blade.psi.BladePsiDirective;
 import com.jetbrains.php.blade.psi.BladePsiDirectiveParameter;
@@ -20,6 +22,8 @@ public class BladePsiUtilTest extends LaravelLightCodeInsightFixtureTestCase {
         return "src/test/java/de/espend/idea/laravel/tests/blade/util/fixtures";
     }
 
+    @Test
+
     public void testGetEachDirectiveTemplateParameter() {
         BladePsiDirectiveParameter parameter = BladePsiElementFactory.createFromText(getProject(), BladePsiDirectiveParameter.class, "@each('auth.password', [], '', 'auth.login')");
 
@@ -29,6 +33,8 @@ public class BladePsiUtilTest extends LaravelLightCodeInsightFixtureTestCase {
         assertEquals("auth.login", templates.get(1));
     }
 
+    @Test
+
     public void testGetEachDirectiveTemplateParameterWithSingleItem() {
         BladePsiDirectiveParameter parameter = BladePsiElementFactory.createFromText(getProject(), BladePsiDirectiveParameter.class, "@each('auth.password')");
 
@@ -37,11 +43,15 @@ public class BladePsiUtilTest extends LaravelLightCodeInsightFixtureTestCase {
         assertEquals("auth.password", templates.get(0));
     }
 
+    @Test
+
     public void testCollectPrintBlockVariables() {
         PsiFile psiFile = myFixture.configureByFile("component.blade.php");
 
         assertContainsElements(BladePsiUtil.collectPrintBlockVariables(psiFile), "ti_t-le", "slot");
     }
+
+    @Test
 
     public void testFindComponentForSlotScope() {
         myFixture.configureByText(BladeFileType.INSTANCE, "" +
@@ -59,6 +69,7 @@ public class BladePsiUtilTest extends LaravelLightCodeInsightFixtureTestCase {
     /**
      * @see BladePsiUtil#getDirectiveParameter
      */
+    @Test
     public void testGetDirectiveParameter() {
         BladePsiDirective bladePsiDirective = BladePsiElementFactory.createFromText(
             getProject(),
@@ -72,6 +83,7 @@ public class BladePsiUtilTest extends LaravelLightCodeInsightFixtureTestCase {
     /**
      * @see BladePsiUtil#getDirectiveParameter
      */
+    @Test
     public void testGetDirectiveParameterWithAdditionalParameter() {
         BladePsiDirective bladePsiDirective = BladePsiElementFactory.createFromText(
             getProject(),

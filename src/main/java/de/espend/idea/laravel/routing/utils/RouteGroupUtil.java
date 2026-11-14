@@ -1,14 +1,13 @@
 package de.espend.idea.laravel.routing.utils;
 
-import com.intellij.openapi.util.Condition;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.util.PsiTreeUtil;
+import consulo.util.lang.function.Condition;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.util.PsiTreeUtil;
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression;
 import com.jetbrains.php.lang.psi.elements.ArrayHashElement;
 import com.jetbrains.php.lang.psi.elements.MethodReference;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import org.jetbrains.annotations.NotNull;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
 
 import java.util.*;
 
@@ -26,7 +25,6 @@ public class RouteGroupUtil {
      *
      * getRouteGroupPropertiesCollection(Route::get element, "namespace") will return list with 'Foo', 'Bar'
      */
-    @NotNull
     public static List<String> getRouteGroupPropertiesCollection(PsiElement element, String propertyName)
     {
         List<String> values = new ArrayList<>();

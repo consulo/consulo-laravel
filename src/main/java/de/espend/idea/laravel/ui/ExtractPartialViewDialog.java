@@ -1,14 +1,13 @@
 package de.espend.idea.laravel.ui;
 
-import com.intellij.openapi.fileTypes.FileTypes;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.ui.DialogWrapper;
-import com.intellij.openapi.ui.ValidationInfo;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.ui.EditorTextField;
+import consulo.language.plain.PlainTextFileType;
+import consulo.project.Project;
+import consulo.ui.ex.awt.DialogWrapper;
+import consulo.ui.ex.awt.ValidationInfo;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.language.editor.ui.awt.EditorTextField;
 import de.espend.idea.laravel.blade.actions.NewViewNameCompletionProvider;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
 import java.awt.*;
@@ -27,14 +26,14 @@ public class ExtractPartialViewDialog extends DialogWrapper {
     // so, words with '_' and '-' separated with dots
     private static Pattern viewNamePattern = Pattern.compile("^[\\w\\d\\-_]+([\\.\\/][\\w\\d\\-_]+)*$");
 
-    public ExtractPartialViewDialog(@NotNull Project project, VirtualFile targetDirectory) {
+    public ExtractPartialViewDialog(Project project, VirtualFile targetDirectory) {
         super(project);
 
         panel = new JPanel(new BorderLayout());
 
         panel.add(new JLabel("View name (example: partials.header)"), BorderLayout.NORTH);
 
-        viewNameEditor = new EditorTextField("", project, FileTypes.PLAIN_TEXT);
+        viewNameEditor = new EditorTextField("", project, PlainTextFileType.INSTANCE);
         new NewViewNameCompletionProvider(targetDirectory).apply(viewNameEditor);
         panel.add(viewNameEditor.getComponent(), BorderLayout.CENTER);
 

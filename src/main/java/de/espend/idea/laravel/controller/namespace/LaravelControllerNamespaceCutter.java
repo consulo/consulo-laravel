@@ -1,15 +1,14 @@
 package de.espend.idea.laravel.controller.namespace;
 
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.PsiElement;
+import consulo.project.Project;
+import consulo.language.psi.PsiElement;
 import com.jetbrains.php.PhpIndex;
 import com.jetbrains.php.lang.psi.elements.Field;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
 import de.espend.idea.laravel.LaravelSettings;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -32,7 +31,7 @@ public class LaravelControllerNamespaceCutter implements ControllerNamespaceCutt
      * @param project current IDEA project
      * @param prefix Controllers namespace prefix, set by parent Route::group(['namespace' => '...'
      */
-    public LaravelControllerNamespaceCutter(@NotNull Project project, @Nullable String prefix) {
+    public LaravelControllerNamespaceCutter(Project project, @Nullable String prefix) {
 
         this.prefix = prefix;
 
@@ -61,8 +60,7 @@ public class LaravelControllerNamespaceCutter implements ControllerNamespaceCutt
     }
 
 
-    @NotNull
-    private Collection<String> getDefaultNamespaces(@NotNull Project project) {
+    private Collection<String> getDefaultNamespaces(Project project) {
 
         Collection<String> result = new HashSet<>();
 

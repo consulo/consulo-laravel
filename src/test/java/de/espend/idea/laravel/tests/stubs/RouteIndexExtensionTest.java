@@ -1,5 +1,7 @@
 package de.espend.idea.laravel.tests.stubs;
 
+import org.junit.jupiter.api.Test;
+
 import de.espend.idea.laravel.stub.RouteIndexExtension;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 
@@ -19,11 +21,14 @@ public class RouteIndexExtensionTest extends LaravelLightCodeInsightFixtureTestC
     protected String getTestDataPath() {
         return "src/test/java/de/espend/idea/laravel/tests/stubs/fixtures";
     }
+    @Test
     public void testThatRoutesForLaravel52() {
         assertIndexContains(RouteIndexExtension.KEY,
             "profile"
         );
     }
+
+    @Test
 
     public void testThatRoutesForLaravel53() {
         assertIndexContains(RouteIndexExtension.KEY,

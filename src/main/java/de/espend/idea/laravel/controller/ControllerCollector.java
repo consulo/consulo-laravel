@@ -1,11 +1,10 @@
 package de.espend.idea.laravel.controller;
 
-import com.intellij.openapi.project.Project;
+import consulo.project.Project;
 import com.jetbrains.php.PhpIndex;
 import com.jetbrains.php.lang.psi.elements.Method;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -18,7 +17,7 @@ public class ControllerCollector {
 
     private static final Set<String> commonControllerTraits = getCommonControllerTraits();
 
-    public static void visitControllerActions(@NotNull final Project project, @NotNull ControllerActionVisitor visitor) {
+    public static void visitControllerActions(final Project project, ControllerActionVisitor visitor) {
 
         Collection<PhpClass> allSubclasses = new HashSet<PhpClass>() {{
             addAll(PhpIndex.getInstance(project).getAllSubclasses("\\Illuminate\\Routing\\Controller"));
@@ -43,7 +42,7 @@ public class ControllerCollector {
         }
     }
 
-    public static void visitController(@NotNull final Project project, @NotNull ControllerVisitor visitor) {
+    public static void visitController(final Project project, ControllerVisitor visitor) {
 
         Collection<PhpClass> allSubclasses = new HashSet<PhpClass>() {{
             addAll(PhpIndex.getInstance(project).getAllSubclasses("\\Illuminate\\Routing\\Controller"));
@@ -64,7 +63,6 @@ public class ControllerCollector {
         }
     }
 
-    @NotNull
     private static Set<String> getCommonControllerTraits() {
         Set<String> traits = new HashSet<>();
 
@@ -78,10 +76,10 @@ public class ControllerCollector {
     }
 
     public interface ControllerVisitor {
-        void visit(@NotNull PhpClass phpClass, @NotNull String name);
+        void visit(PhpClass phpClass, String name);
     }
 
     public interface ControllerActionVisitor {
-        void visit(@NotNull PhpClass phpClass, @NotNull Method method, @NotNull String name);
+        void visit(PhpClass phpClass, Method method, String name);
     }
 }

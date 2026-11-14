@@ -1,10 +1,10 @@
 package de.espend.idea.laravel.blade.util;
 
-import com.intellij.lang.injection.InjectedLanguageManager;
-import com.intellij.openapi.util.Pair;
-import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.psi.*;
-import com.intellij.psi.tree.IElementType;
+import consulo.language.inject.InjectedLanguageManager;
+import consulo.util.lang.Pair;
+import consulo.util.lang.StringUtil;
+import consulo.language.psi.*;
+import consulo.language.ast.IElementType;
 import com.jetbrains.php.blade.psi.BladePsiDirective;
 import com.jetbrains.php.blade.psi.BladePsiDirectiveParameter;
 import com.jetbrains.php.blade.psi.BladeTokenTypes;
@@ -13,10 +13,9 @@ import com.jetbrains.php.lang.psi.elements.ParameterList;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
 import de.espend.idea.laravel.blade.BladePattern;
 import de.espend.idea.laravel.util.PsiElementUtils;
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -28,7 +27,7 @@ import java.util.regex.Pattern;
  */
 public class BladePsiUtil {
 
-    public static boolean isDirectiveWithInstance(@NotNull PsiElement psiElement, @NotNull String clazz, @NotNull String method) {
+    public static boolean isDirectiveWithInstance(PsiElement psiElement, String clazz, String method) {
         PsiElement stringLiteral = psiElement.getParent();
         if(stringLiteral instanceof StringLiteralExpression) {
             PsiElement parameterList = stringLiteral.getParent();
@@ -71,7 +70,7 @@ public class BladePsiUtil {
      *
      * "@foobar('bar')"
      */
-    public static boolean isDirective(@NotNull PsiElement psiElement, @NotNull IElementType... elementType) {
+    public static boolean isDirective(PsiElement psiElement, IElementType... elementType) {
         PsiLanguageInjectionHost host = InjectedLanguageManager
             .getInstance(psiElement.getProject())
             .getInjectionHost(psiElement);
@@ -84,8 +83,7 @@ public class BladePsiUtil {
     /**
      * Extract template attribute of @each directory eg index 0 and 3
      */
-    @NotNull
-    public static List<String> getEachDirectiveTemplateParameter(@NotNull BladePsiDirectiveParameter parameter) {
+    public static List<String> getEachDirectiveTemplateParameter(BladePsiDirectiveParameter parameter) {
         String text = parameter.getText();
         if(StringUtils.isBlank(text)) {
             return Collections.emptyList();
@@ -116,8 +114,7 @@ public class BladePsiUtil {
      *
      * @param text "foo", "foobar"
      */
-    @NotNull
-    public static List<String> extractParameters(@NotNull String text) {
+    public static List<String> extractParameters(String text) {
         String content = StringUtils.stripStart(StringUtils.stripEnd(text, ")"), "(");
 
         Matcher matcher = Pattern.compile("([^,]+\\(.+?\\))|([^,]+)").matcher(content);
@@ -134,7 +131,7 @@ public class BladePsiUtil {
      * {{ $slot }}
      * {{ $title or 'Laravel News' }}
      */
-    private static void visitPrintBlockVariables(@NotNull PsiFile psiFile, @NotNull Consumer<Pair<PsiElement, String>> consumer) {
+    private static void visitPrintBlockVariables(PsiFile psiFile, Consumer<Pair<PsiElement, String>> consumer) {
         psiFile.acceptChildren(new PsiRecursiveElementVisitor() {
             @Override
             public void visitElement(PsiElement element) {
@@ -161,7 +158,7 @@ public class BladePsiUtil {
      * {{ $slot }}
      * {{ $title or 'Laravel News' }}
      */
-    public static Collection<String> collectPrintBlockVariables(@NotNull PsiFile psiFile) {
+    public static Collection<String> collectPrintBlockVariables(PsiFile psiFile) {
         Collection<String> variables = new ArrayList<>();
 
         visitPrintBlockVariables(psiFile, pair ->
@@ -177,7 +174,7 @@ public class BladePsiUtil {
      * {{ $slot }}
      * {{ $title or 'Laravel News' }}
      */
-    public static Collection<PsiElement> collectPrintBlockVariableTargets(@NotNull PsiFile psiFile, @NotNull String variable) {
+    public static Collection<PsiElement> collectPrintBlockVariableTargets(PsiFile psiFile, String variable) {
         Collection<PsiElement> variables = new ArrayList<>();
 
         visitPrintBlockVariables(psiFile, pair -> {
@@ -200,7 +197,7 @@ public class BladePsiUtil {
      * "@endcomponent"
      */
     @Nullable
-    public static String findComponentForSlotScope(@NotNull PsiElement psiDirectiveParameter) {
+    public static String findComponentForSlotScope(PsiElement psiDirectiveParameter) {
         PsiElement bladeHost;
         if(psiDirectiveParameter.getNode().getElementType() == BladeTokenTypes.DIRECTIVE_PARAMETER_CONTENT) {
             bladeHost = psiDirectiveParameter.getParent();
@@ -228,7 +225,7 @@ public class BladePsiUtil {
      * "@endcomponent"
      */
     @Nullable
-    public static String findComponentForSlotScope(@NotNull BladePsiDirectiveParameter psiDirectiveParameter) {
+    public static String findComponentForSlotScope(BladePsiDirectiveParameter psiDirectiveParameter) {
         PsiElement bladeDirective = psiDirectiveParameter.getParent();
         if(!(bladeDirective instanceof BladePsiDirective)) {
             return null;
@@ -251,7 +248,7 @@ public class BladePsiUtil {
      * "@component('layouts.app')" => "layouts.app"
      */
     @Nullable
-    public static String getDirectiveParameter(@NotNull BladePsiDirective directiveParameter) {
+    public static String getDirectiveParameter(BladePsiDirective directiveParameter) {
         String parameterText = getDirectiveParameterContent(directiveParameter);
         if(parameterText != null) {
             return BladeTemplateUtil.getParameterFromParameterDirective(parameterText);
@@ -266,7 +263,7 @@ public class BladePsiUtil {
      * "@component('layouts.app', 'foo')" => "'layouts.app', 'foo'"
      */
     @Nullable
-    public static String getDirectiveParameterContent(@NotNull BladePsiDirective directiveParameter) {
+    public static String getDirectiveParameterContent(BladePsiDirective directiveParameter) {
         BladePsiDirectiveParameter parameter = directiveParameter.getParameter();
         if(parameter != null) {
             String parameterText = parameter.getParameterText();
@@ -283,8 +280,7 @@ public class BladePsiUtil {
      *
      * "@component('layouts.app', "foobar")" => "layouts.app"
      */
-    @NotNull
-    public static List<String> getDirectiveParameters(@NotNull BladePsiDirective directiveParameter) {
+    public static List<String> getDirectiveParameters(BladePsiDirective directiveParameter) {
         BladePsiDirectiveParameter parameter = directiveParameter.getParameter();
         if(parameter != null) {
             String parameterText = parameter.getParameterText();
@@ -301,15 +297,14 @@ public class BladePsiUtil {
      *
      * "@include", "@includeIf", "@includeWhen", "@includeFirst"
      */
-    public static void visitIncludes(@NotNull PsiFile bladeFile, @NotNull Consumer<Pair<String, PsiElement>> consumer) {
+    public static void visitIncludes(PsiFile bladeFile, Consumer<Pair<String, PsiElement>> consumer) {
         bladeFile.acceptChildren(new TemplateIncludeElementWalkingVisitor(consumer));
     }
 
     private static class TemplateIncludeElementWalkingVisitor extends PsiRecursiveElementWalkingVisitor {
-        @NotNull
         private final Consumer<Pair<String, PsiElement>> consumer;
 
-        private TemplateIncludeElementWalkingVisitor(@NotNull Consumer<Pair<String, PsiElement>> consumer) {
+        private TemplateIncludeElementWalkingVisitor(Consumer<Pair<String, PsiElement>> consumer) {
             this.consumer = consumer;
         }
 

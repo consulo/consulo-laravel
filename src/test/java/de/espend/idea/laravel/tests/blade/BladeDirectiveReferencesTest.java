@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.blade;
 
-import com.intellij.patterns.PlatformPatterns;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.pattern.PlatformPatterns;
 import com.jetbrains.php.blade.BladeFileType;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
@@ -22,6 +24,8 @@ public class BladeDirectiveReferencesTest extends LaravelLightCodeInsightFixture
         return "src/test/java/de/espend/idea/laravel/tests/blade/fixtures";
     }
 
+    @Test
+
     public void testLangDirectoryReferences() {
         assertCompletionContains(
             BladeFileType.INSTANCE,
@@ -38,6 +42,7 @@ public class BladeDirectiveReferencesTest extends LaravelLightCodeInsightFixture
 
     /*
     We need to skip this test; caret host injection not working in this case
+    @Test
     public void testInjectProvidesNavigation() {
         assertNavigationMatch(
             BladeFileType.INSTANCE,

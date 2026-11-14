@@ -1,5 +1,7 @@
 package de.espend.idea.laravel.tests.stubs;
 
+import org.junit.jupiter.api.Test;
+
 import com.jetbrains.php.blade.BladeFileType;
 import de.espend.idea.laravel.stub.BladeIncludeStubIndex;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
@@ -9,6 +11,7 @@ import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
  * @see de.espend.idea.laravel.stub.BladeIncludeStubIndex
  */
 public class BladeIncludeStubIndexTest extends LaravelLightCodeInsightFixtureTestCase {
+    @Test
     public void testIndex() {
         myFixture.configureByText(BladeFileType.INSTANCE, "" +
             "@include('foobar.include')\n" +

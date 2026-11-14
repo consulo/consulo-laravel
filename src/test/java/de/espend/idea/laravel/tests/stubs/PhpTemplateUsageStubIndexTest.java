@@ -1,5 +1,7 @@
 package de.espend.idea.laravel.tests.stubs;
 
+import org.junit.jupiter.api.Test;
+
 import de.espend.idea.laravel.stub.PhpTemplateUsageStubIndex;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 
@@ -18,6 +20,8 @@ public class PhpTemplateUsageStubIndexTest extends LaravelLightCodeInsightFixtur
     protected String getTestDataPath() {
         return "src/test/java/de/espend/idea/laravel/tests/stubs/fixtures";
     }
+
+    @Test
 
     public void testThatViewInIndex() {
         assertIndexContains(PhpTemplateUsageStubIndex.KEY,

@@ -3,16 +3,16 @@ package de.espend.idea.laravel.view;
 import com.google.gson.Gson;
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonSyntaxException;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.vfs.VfsUtil;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.openapi.vfs.VirtualFileVisitor;
-import com.intellij.psi.PsiDirectory;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.search.FilenameIndex;
-import com.intellij.psi.search.GlobalSearchScope;
-import com.intellij.psi.util.CachedValueProvider;
-import com.intellij.psi.util.CachedValuesManager;
+import consulo.project.Project;
+import consulo.virtualFileSystem.util.VirtualFileUtil;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.virtualFileSystem.util.VirtualFileVisitor;
+import consulo.language.psi.PsiDirectory;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.search.FilenameIndex;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.application.util.CachedValueProvider;
+import consulo.language.psi.util.LanguageCachedValueUtil;
 import com.jetbrains.php.blade.BladeFileType;
 import com.jetbrains.php.lang.PhpFileType;
 import de.espend.idea.laravel.LaravelSettings;
@@ -20,9 +20,8 @@ import de.espend.idea.laravel.blade.util.BladeTemplateUtil;
 import de.espend.idea.laravel.util.VfsExUtil;
 import de.espend.idea.laravel.view.dict.JsonTemplatePaths;
 import de.espend.idea.laravel.view.dict.TemplatePath;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,13 +41,11 @@ public class ViewCollector {
         new TemplatePath("resources/templates", false), // laravel 5
     };
 
-    @NotNull
-    public static Collection<TemplatePath> getPaths(@NotNull Project project) {
+    public static Collection<TemplatePath> getPaths(Project project) {
         return getPaths(project, true, true);
     }
 
-    @NotNull
-    public static Collection<TemplatePath> getPaths(@NotNull Project project, boolean includeSettings, boolean includeJson) {
+    public static Collection<TemplatePath> getPaths(Project project, boolean includeSettings, boolean includeJson) {
         Collection<TemplatePath> templatePaths = new ArrayList<>(Arrays.asList(DEFAULT_TEMPLATE_PATH));
 
         // ide-blade.json files
@@ -68,9 +65,9 @@ public class ViewCollector {
         return templatePaths;
     }
 
-    private static void collectIdeJsonBladePaths(@NotNull Project project, @NotNull Collection<TemplatePath> templatePaths) {
+    private static void collectIdeJsonBladePaths(Project project, Collection<TemplatePath> templatePaths) {
         for (PsiFile psiFile : FilenameIndex.getFilesByName(project, "ide-blade.json", GlobalSearchScope.allScope(project))) {
-            Collection<TemplatePath> cachedValue = CachedValuesManager.getCachedValue(psiFile, new MyJsonCachedValueProvider(psiFile));
+            Collection<TemplatePath> cachedValue = LanguageCachedValueUtil.getCachedValue(psiFile, new MyJsonCachedValueProvider(psiFile));
             if(cachedValue != null) {
                 templatePaths.addAll(cachedValue);
             }
@@ -80,7 +77,7 @@ public class ViewCollector {
     /**
      * Visit all templates in project path configuration
      */
-    public static void visitFile(@NotNull Project project, @NotNull ViewVisitor visitor) {
+    public static void visitFile(Project project, ViewVisitor visitor) {
         for(TemplatePath templatePath : getPaths(project)) {
             visitTemplatePath(project, templatePath, visitor);
         }
@@ -89,20 +86,20 @@ public class ViewCollector {
     /**
      * Visit all templates in given path
      */
-    private static void visitTemplatePath(@NotNull Project project, @NotNull TemplatePath templatePath, @NotNull ViewVisitor visitor) {
-        final VirtualFile templateDir = VfsUtil.findRelativeFile(templatePath.getPath(), project.getBaseDir());
+    private static void visitTemplatePath(Project project, TemplatePath templatePath, ViewVisitor visitor) {
+        final VirtualFile templateDir = VirtualFileUtil.findRelativeFile(templatePath.getPath(), project.getBaseDir());
         if(templateDir == null) {
             return;
         }
 
-        VfsUtil.visitChildrenRecursively(templateDir, new VirtualFileVisitor() {
+        VirtualFileUtil.visitChildrenRecursively(templateDir, new VirtualFileVisitor() {
             @Override
-            public boolean visitFile(@NotNull VirtualFile virtualFile) {
+            public boolean visitFile(VirtualFile virtualFile) {
                 if(virtualFile.isDirectory() || !isTemplateFile(virtualFile)) {
                     return true;
                 }
 
-                String filename = VfsUtil.getRelativePath(virtualFile, templateDir, '.');
+                String filename = VirtualFileUtil.getRelativePath(virtualFile, templateDir, '.');
                 if(filename == null) {
                     return true;
                 }
@@ -135,7 +132,7 @@ public class ViewCollector {
     }
 
     public interface ViewVisitor {
-        void visit(@NotNull VirtualFile virtualFile, @NotNull String name);
+        void visit(VirtualFile virtualFile, String name);
     }
 
     private static class MyJsonCachedValueProvider implements CachedValueProvider<Collection<TemplatePath>> {
@@ -182,7 +179,7 @@ public class ViewCollector {
                 // current directory check and subfolder
                 VirtualFile twigRoot;
                 if(path.length() > 0) {
-                    twigRoot = VfsUtil.findRelativeFile(parent.getVirtualFile(), path.split("/"));
+                    twigRoot = VirtualFileUtil.findRelativeFile(parent.getVirtualFile(), path.split("/"));
                 } else {
                     twigRoot = psiFile.getParent().getVirtualFile();
                 }

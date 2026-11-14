@@ -1,23 +1,22 @@
 package de.espend.idea.laravel.blade.actions;
 
-import com.intellij.openapi.actionSystem.DataContext;
-import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.command.CommandProcessor;
-import com.intellij.openapi.editor.Editor;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.ui.Messages;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.psi.*;
-import com.intellij.psi.codeStyle.CodeStyleManager;
-import com.intellij.refactoring.RefactoringActionHandler;
+import consulo.dataContext.DataContext;
+import consulo.application.ApplicationManager;
+import consulo.undoRedo.CommandProcessor;
+import consulo.codeEditor.Editor;
+import consulo.project.Project;
+import consulo.ui.ex.awt.Messages;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.language.psi.*;
+import consulo.language.codeStyle.CodeStyleManager;
+import consulo.language.editor.refactoring.action.RefactoringActionHandler;
 import com.jetbrains.php.blade.BladeLanguage;
-import de.espend.idea.laravel.LaravelSettings;
+import de.espend.idea.laravel.LaravelProjectComponent;
 import de.espend.idea.laravel.ui.ExtractPartialViewDialog;
 import de.espend.idea.laravel.view.ViewCollector;
 import de.espend.idea.laravel.view.dict.TemplatePath;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
@@ -25,9 +24,9 @@ import org.jetbrains.annotations.Nullable;
 public class ExtractPartialViewHandler implements RefactoringActionHandler {
 
     @Override
-    public void invoke(@NotNull Project project, Editor editor, PsiFile psiFile, DataContext dataContext) {
+    public void invoke(Project project, Editor editor, PsiFile psiFile, DataContext dataContext) {
 
-        if(!LaravelSettings.getInstance(project).pluginEnabled){
+        if(!LaravelProjectComponent.isEnabled(project)){
             return;
         }
 
@@ -102,11 +101,10 @@ public class ExtractPartialViewHandler implements RefactoringActionHandler {
     }
 
     @Override
-    public void invoke(@NotNull Project project, @NotNull PsiElement[] psiElements, DataContext dataContext) {
+    public void invoke(Project project, PsiElement[] psiElements, DataContext dataContext) {
         // Will work only on editor, so this method won't be called
     }
 
-    @NotNull
     private TargetViewFolder getViewsDirectory(Project project, PsiFile psiFile) {
         PsiDirectory firstExistingTemplatePath = null;
         String firstExistingTemplatePathNamespace = null;

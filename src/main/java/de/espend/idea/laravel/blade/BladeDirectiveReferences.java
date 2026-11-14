@@ -1,17 +1,17 @@
 package de.espend.idea.laravel.blade;
 
-import com.intellij.codeInsight.completion.InsertionContext;
-import com.intellij.codeInsight.lookup.LookupElement;
-import com.intellij.codeInsight.lookup.LookupElementBuilder;
-import com.intellij.codeInsight.lookup.LookupElementPresentation;
-import com.intellij.lang.injection.InjectedLanguageManager;
-import com.intellij.patterns.PlatformPatterns;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiLanguageInjectionHost;
-import com.intellij.psi.PsiManager;
-import com.intellij.psi.search.ProjectScope;
-import com.intellij.util.indexing.FileBasedIndex;
+import consulo.language.editor.completion.lookup.InsertionContext;
+import consulo.language.editor.completion.lookup.LookupElement;
+import consulo.language.editor.completion.lookup.LookupElementBuilder;
+import consulo.language.editor.completion.lookup.LookupElementPresentation;
+import consulo.language.inject.InjectedLanguageManager;
+import consulo.language.pattern.PlatformPatterns;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiLanguageInjectionHost;
+import consulo.language.psi.PsiManager;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.language.psi.stub.FileBasedIndex;
 import com.jetbrains.php.blade.BladeFileType;
 import com.jetbrains.php.blade.BladeLanguage;
 import com.jetbrains.php.blade.psi.BladeDirectiveElementType;
@@ -29,14 +29,13 @@ import de.espend.idea.laravel.stub.processor.BladeCustomDirectivesVisitor;
 import de.espend.idea.laravel.stub.processor.CollectProjectUniqueKeys;
 import de.espend.idea.laravel.util.PsiElementUtils;
 import de.espend.idea.laravel.view.ViewCollector;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionProvider;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionRegistrar;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionRegistrarParameter;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionProvider;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionRegistrar;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionRegistrarParameter;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
+import org.apache.commons.lang3.StringUtils;
 
-import javax.swing.*;
+import consulo.ui.image.Image;
 import java.util.*;
 
 /**
@@ -130,13 +129,12 @@ public class BladeDirectiveReferences implements GotoCompletionRegistrar {
             super(element);
         }
 
-        @NotNull
         @Override
         public Collection<LookupElement> getLookupElements() {
 
             final List<LookupElement> lookupElementList = new ArrayList<>();
 
-            final Icon icon = BladeFileType.INSTANCE.getIcon();
+            final Image icon = BladeFileType.INSTANCE.getIcon();
 
             ViewCollector.visitFile(getProject(), (virtualFile, name) ->
                 lookupElementList.add(LookupElementBuilder.create(name).withIcon(icon))
@@ -145,7 +143,6 @@ public class BladeDirectiveReferences implements GotoCompletionRegistrar {
             return lookupElementList;
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(StringLiteralExpression element) {
             // disable this, is in core but not really nice
@@ -167,15 +164,13 @@ public class BladeDirectiveReferences implements GotoCompletionRegistrar {
     }
 
     private static class BladeSectionGotoCompletionProvider extends GotoCompletionProvider {
-        @NotNull
         private final BladeDirectiveElementType[] visitElements;
 
-        BladeSectionGotoCompletionProvider(@NotNull PsiElement element, @NotNull BladeDirectiveElementType... visitElements) {
+        BladeSectionGotoCompletionProvider(PsiElement element, BladeDirectiveElementType... visitElements) {
             super(element);
             this.visitElements = visitElements;
         }
 
-        @NotNull
         @Override
         public Collection<LookupElement> getLookupElements() {
 
@@ -213,7 +208,6 @@ public class BladeDirectiveReferences implements GotoCompletionRegistrar {
             return lookupElementList;
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(StringLiteralExpression element) {
 
@@ -243,19 +237,16 @@ public class BladeDirectiveReferences implements GotoCompletionRegistrar {
             super(stringLiteral);
         }
 
-        @NotNull
         @Override
         public Collection<LookupElement> getLookupElements() {
             return Collections.emptyList();
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(StringLiteralExpression element) {
             return Collections.emptyList();
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(PsiElement element) {
             String text = element.getText();
@@ -274,11 +265,10 @@ public class BladeDirectiveReferences implements GotoCompletionRegistrar {
     }
 
     private static class CustomDirectivesGotoCompletionProvider extends GotoCompletionProvider {
-        CustomDirectivesGotoCompletionProvider(@NotNull PsiElement element) {
+        CustomDirectivesGotoCompletionProvider(PsiElement element) {
             super(element);
         }
 
-        @NotNull
         @Override
         public Collection<LookupElement> getLookupElements() {
 
@@ -293,13 +283,11 @@ public class BladeDirectiveReferences implements GotoCompletionRegistrar {
             return lookupElementList;
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(StringLiteralExpression element) {
             return Collections.emptyList();
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(PsiElement psiElement) {
 
@@ -326,7 +314,7 @@ public class BladeDirectiveReferences implements GotoCompletionRegistrar {
 
                         return true;
                     },
-                    ProjectScope.getAllScope(getProject()));
+                    GlobalSearchScope.allScope(getProject()));
 
             return targets;
         }
@@ -339,7 +327,6 @@ public class BladeDirectiveReferences implements GotoCompletionRegistrar {
                 this.lookupString = lookupString;
             }
 
-            @NotNull
             @Override
             public String getLookupString() {
                 return lookupString;

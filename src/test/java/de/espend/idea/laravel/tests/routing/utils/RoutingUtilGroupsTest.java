@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.routing.utils;
 
-import com.intellij.psi.PsiFile;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.psi.PsiFile;
 import de.espend.idea.laravel.routing.utils.RoutingUtil;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 
@@ -26,6 +28,8 @@ public class RoutingUtilGroupsTest extends LaravelLightCodeInsightFixtureTestCas
     protected String getTestDataPath() {
         return "src/test/java/de/espend/idea/laravel/tests/routing/utils/fixtures";
     }
+
+    @Test
 
     public void testGroupRouteNamePrefixes() {
         Collection<String> routesAsNames = RoutingUtil.getRoutesAsNames(this.psiFile);

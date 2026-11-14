@@ -1,11 +1,11 @@
 package de.espend.idea.laravel.controller;
 
-import com.intellij.codeInsight.completion.PrioritizedLookupElement;
-import com.intellij.codeInsight.lookup.LookupElement;
-import com.intellij.codeInsight.lookup.LookupElementBuilder;
-import com.intellij.lang.Language;
-import com.intellij.patterns.PlatformPatterns;
-import com.intellij.psi.PsiElement;
+import consulo.language.editor.completion.lookup.PrioritizedLookupElement;
+import consulo.language.editor.completion.lookup.LookupElement;
+import consulo.language.editor.completion.lookup.LookupElementBuilder;
+import consulo.language.Language;
+import consulo.language.pattern.PlatformPatterns;
+import consulo.language.psi.PsiElement;
 import com.jetbrains.php.PhpPresentationUtil;
 import com.jetbrains.php.lang.PhpLanguage;
 import com.jetbrains.php.lang.parser.PhpElementTypes;
@@ -15,15 +15,14 @@ import de.espend.idea.laravel.LaravelProjectComponent;
 import de.espend.idea.laravel.controller.namespace.ControllerNamespaceCutter;
 import de.espend.idea.laravel.controller.namespace.LaravelControllerNamespaceCutter;
 import de.espend.idea.laravel.routing.utils.RouteGroupUtil;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionContributor;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionLanguageRegistrar;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionProvider;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionRegistrarParameter;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import fr.adrienbrault.idea.symfony2plugin.util.MethodMatcher;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionContributor;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionLanguageRegistrar;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionProvider;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionRegistrarParameter;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
+import de.espend.idea.laravel.symfony.util.MethodMatcher;
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -123,7 +122,7 @@ public class ControllerReferences implements GotoCompletionLanguageRegistrar {
             }
 
             @Nullable
-            private PsiElement getUsesArrayMethodParameter(@NotNull PsiElement psiElement) {
+            private PsiElement getUsesArrayMethodParameter(PsiElement psiElement) {
 
                 PsiElement arrayValue = psiElement.getParent();
                 if(arrayValue != null && arrayValue.getNode() != null && arrayValue.getNode().getElementType() == PhpElementTypes.ARRAY_VALUE) {
@@ -181,7 +180,7 @@ public class ControllerReferences implements GotoCompletionLanguageRegistrar {
             }
 
             @Nullable
-            private PsiElement getArrayMethodParameter(@NotNull PsiElement psiElement) {
+            private PsiElement getArrayMethodParameter(PsiElement psiElement) {
                 PsiElement arrayValue = psiElement.getParent();
                 if (arrayValue != null && arrayValue.getNode().getElementType() == PhpElementTypes.ARRAY_VALUE) {
                     PsiElement arrayHashElement = arrayValue.getParent();
@@ -221,20 +220,20 @@ public class ControllerReferences implements GotoCompletionLanguageRegistrar {
     }
 
     @Override
-    public boolean support(@NotNull Language language) {
+    public boolean support(Language language) {
         return PhpLanguage.INSTANCE == language;
     }
 
-    private ControllerResource createResourceCompletion(@NotNull PsiElement element) {
+    private ControllerResource createResourceCompletion(PsiElement element) {
         return new ControllerResource(element, getControllerGroupPrefix(element));
     }
 
-    private ControllerRoute createRouteCompletion(@NotNull PsiElement element) {
+    private ControllerRoute createRouteCompletion(PsiElement element) {
         return new ControllerRoute(element, getControllerGroupPrefix(element));
     }
 
     @Nullable
-    private String getControllerGroupPrefix(@NotNull PsiElement element) {
+    private String getControllerGroupPrefix(PsiElement element) {
 
         List<String> groupNamespaces = RouteGroupUtil.getRouteGroupPropertiesCollection(element, "namespace");
 
@@ -259,7 +258,6 @@ public class ControllerReferences implements GotoCompletionLanguageRegistrar {
             this.namespaceCutter = new LaravelControllerNamespaceCutter(getProject(), prefix);
         }
 
-        @NotNull
         @Override
         public Collection<LookupElement> getLookupElements() {
             final Collection<LookupElement> lookupElements = new ArrayList<>();
@@ -287,7 +285,6 @@ public class ControllerReferences implements GotoCompletionLanguageRegistrar {
             return lookupElements;
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(final StringLiteralExpression element) {
 
@@ -325,7 +322,6 @@ public class ControllerReferences implements GotoCompletionLanguageRegistrar {
             this.namespaceCutter = new LaravelControllerNamespaceCutter(getProject(), prefix);
         }
 
-        @NotNull
         @Override
         public Collection<LookupElement> getLookupElements() {
 
@@ -347,7 +343,6 @@ public class ControllerReferences implements GotoCompletionLanguageRegistrar {
             return lookupElements;
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(final StringLiteralExpression element) {
 

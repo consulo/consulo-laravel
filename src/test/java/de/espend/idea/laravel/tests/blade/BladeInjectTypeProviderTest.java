@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.blade;
 
-import com.intellij.patterns.PlatformPatterns;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.pattern.PlatformPatterns;
 import com.jetbrains.php.blade.BladeFileType;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 
@@ -18,6 +20,8 @@ public class BladeInjectTypeProviderTest extends LaravelLightCodeInsightFixtureT
     protected String getTestDataPath() {
         return "src/test/java/de/espend/idea/laravel/tests/blade/fixtures";
     }
+
+    @Test
 
     public void testThatInjectVariablesAreAttached() {
         assertPhpReferenceResolveTo(BladeFileType.INSTANCE, "" +

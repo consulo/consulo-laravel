@@ -1,162 +1,155 @@
 package de.espend.idea.laravel.ui;
 
-import com.intellij.openapi.fileChooser.FileChooser;
-import com.intellij.openapi.fileChooser.FileChooserDescriptor;
-import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.ui.TextFieldWithBrowseButton;
-import com.intellij.openapi.vfs.VfsUtil;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.ui.table.TableView;
+import consulo.disposer.Disposable;
+import consulo.fileChooser.FileChooserDescriptorFactory;
+import consulo.fileChooser.FileChooserTextBoxBuilder;
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
+import consulo.ui.Component;
+import consulo.ui.TextBox;
+import consulo.ui.UIAccess;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.ex.TextComponentAccessor;
+import consulo.ui.ex.dialog.DialogDescriptor;
+import consulo.ui.ex.dialog.DialogService;
+import consulo.ui.util.FormBuilder;
+import consulo.util.io.FileUtil;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.virtualFileSystem.util.VirtualFileUtil;
 import de.espend.idea.laravel.view.dict.TemplatePath;
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import java.awt.event.*;
+import java.util.function.Consumer;
 
 /**
+ * Add / edit dialog of a custom template path
+ *
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
-public class TemplatePathDialog extends JDialog {
-    private JPanel contentPane;
-    private JButton buttonOK;
-    private JButton buttonCancel;
-    private TextFieldWithBrowseButton namespacePath;
-    private JTextField name;
-    private TableView<TemplatePath> tableView;
-    private Project project;
-    private TemplatePath twigPath;
+public class TemplatePathDialog extends DialogDescriptor {
+    private final Project myProject;
+    private final @Nullable TemplatePath myTemplatePath;
 
-    public TemplatePathDialog(Project project, TableView<TemplatePath> tableView, TemplatePath twigPath) {
-        this(project, tableView);
-        this.name.setText(twigPath.getNamespace());
-        this.namespacePath.getTextField().setText(twigPath.getPath());
-        //this.namespaceType.getModel().setSelectedItem(twigPath.getNamespaceType().toString());
-        this.twigPath = twigPath;
-        this.setOkState();
+    private final TextBox myName = TextBox.create();
+    private @Nullable TextBox myNamespacePath;
+
+    @RequiredUIAccess
+    private TemplatePathDialog(Project project, @Nullable TemplatePath templatePath) {
+        super(LocalizeValue.localizeTODO("Blade Namespace"));
+        myProject = project;
+        myTemplatePath = templatePath;
     }
 
-    public TemplatePathDialog(Project project, TableView<TemplatePath> tableView) {
+    @RequiredUIAccess
+    @Override
+    public Component createCenterComponent(Disposable uiDisposable) {
+        TextBox namespacePath = FileChooserTextBoxBuilder.create(myProject)
+            .fileChooserDescriptor(FileChooserDescriptorFactory.createSingleFolderDescriptor())
+            .textBoxAccessor(new ProjectRelativePathAccessor(myProject))
+            .disableCompletion()
+            .uiDisposable(uiDisposable)
+            .build()
+            .getComponent();
+        myNamespacePath = namespacePath;
 
-        this.tableView = tableView;
-        this.project = project;
-
-        setContentPane(contentPane);
-        setModal(true);
-        getRootPane().setDefaultButton(buttonOK);
-        this.setOkState();
-
-        this.namespacePath.getTextField().getDocument().addDocumentListener(new ChangeDocumentListener());
-        this.name.getDocument().addDocumentListener(new ChangeDocumentListener());
-
-        buttonOK.addActionListener(e -> onOK());
-
-        buttonCancel.addActionListener(e -> onCancel());
-
-        namespacePath.getButton().addMouseListener(createPathButtonMouseListener(namespacePath.getTextField(), FileChooserDescriptorFactory.createSingleFolderDescriptor()));
-
-        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-        addWindowListener(new WindowAdapter() {
-            public void windowClosing(WindowEvent e) {
-                onCancel();
-            }
-        });
-
-        contentPane.registerKeyboardAction(e -> onCancel(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
-    }
-
-    private void setOkState() {
-        TemplatePathDialog.this.buttonOK.setEnabled(
-            TemplatePathDialog.this.namespacePath.getText().length() > 0
-        );
-    }
-
-    private void onOK() {
-
-        TemplatePath twigPath = new TemplatePath(this.namespacePath.getText(), this.name.getText(), true);
-        if(this.namespacePath.getText().length() == 0 || this.namespacePath.getText().length() == 0) {
-            dispose();
-            return;
+        if (myTemplatePath != null) {
+            myName.setValue(StringUtils.defaultString(myTemplatePath.getNamespace()));
+            namespacePath.setValue(StringUtils.defaultString(myTemplatePath.getPath()));
         }
 
-        // re-add old item to not use public setter wor twigpaths
-        // update ?
-        if(this.twigPath != null) {
-            int row = this.tableView.getSelectedRows()[0];
-            this.tableView.getListTableModel().removeRow(row);
-            this.tableView.getListTableModel().insertRow(row, twigPath);
-            this.tableView.setRowSelectionInterval(row, row);
-        } else {
-            int row = this.tableView.getRowCount();
-            this.tableView.getListTableModel().addRow(twigPath);
-            this.tableView.setRowSelectionInterval(row, row);
-        }
+        namespacePath.addValueListener(event -> updateOkButtonState());
 
-        dispose();
+        FormBuilder builder = FormBuilder.create();
+        builder.addLabeled(LocalizeValue.localizeTODO("Namespace"), myName);
+        builder.addLabeled(LocalizeValue.localizeTODO("Path"), namespacePath);
+
+        updateOkButtonState();
+        return builder.build();
     }
 
-    private void onCancel() {
-        dispose();
+    @RequiredUIAccess
+    @Override
+    public Component getPreferredFocusedComponent() {
+        return myName;
     }
 
-    private MouseListener createPathButtonMouseListener(final JTextField textField, final FileChooserDescriptor fileChooserDescriptor) {
-        return new MouseListener() {
-            @Override
-            public void mouseClicked(MouseEvent mouseEvent) {
-            }
+    private String getNamespacePath() {
+        TextBox namespacePath = myNamespacePath;
+        return namespacePath != null ? StringUtils.defaultString(namespacePath.getValue()) : "";
+    }
 
-            @Override
-            public void mousePressed(MouseEvent mouseEvent) {
-                VirtualFile projectDirectory = project.getBaseDir();
-                VirtualFile selectedFile = FileChooser.chooseFile(
-                    fileChooserDescriptor,
-                    project,
-                    VfsUtil.findRelativeFile(textField.getText(), projectDirectory)
-                );
+    @Override
+    public boolean doUpdateOkButtonState() {
+        return !getNamespacePath().isEmpty();
+    }
 
-                if (null == selectedFile) {
-                    return; // Ignore but keep the previous path
+    @RequiredUIAccess
+    private TemplatePath createTemplatePath() {
+        return new TemplatePath(getNamespacePath(), StringUtils.defaultIfEmpty(myName.getValue(), null), true);
+    }
+
+    /**
+     * @param templatePath {@code null} to create a new path
+     * @param onOk receives the new template path with the dialog values
+     */
+    @RequiredUIAccess
+    public static void show(Project project, @Nullable TemplatePath templatePath, Consumer<TemplatePath> onOk) {
+        TemplatePathDialog descriptor = new TemplatePathDialog(project, templatePath);
+
+        UIAccess uiAccess = UIAccess.current();
+        project.getApplication().getInstance(DialogService.class)
+            .build(project, descriptor)
+            .showAsync()
+            .whenCompleteAsync((value, error) -> {
+                if (error == null && value != null && !descriptor.getNamespacePath().isEmpty()) {
+                    onOk.accept(descriptor.createTemplatePath());
                 }
+            }, uiAccess);
+    }
 
-                String path = VfsUtil.getRelativePath(selectedFile, projectDirectory, '/');
-                if (null == path) {
-                    path = selectedFile.getPath();
+    /**
+     * The chooser starts at the project relative path of the box and writes the chosen path back
+     * relative to the project directory (absolute when outside of it)
+     */
+    private static class ProjectRelativePathAccessor implements TextComponentAccessor<TextBox> {
+        private final Project myProject;
+
+        private ProjectRelativePathAccessor(Project project) {
+            myProject = project;
+        }
+
+        @RequiredUIAccess
+        @Override
+        public String getValue(TextBox textBox) {
+            String text = StringUtils.defaultString(textBox.getValue());
+
+            VirtualFile projectDirectory = myProject.getBaseDir();
+            if (projectDirectory == null) {
+                return text;
+            }
+
+            VirtualFile relativeFile = text.isEmpty() ? null : VirtualFileUtil.findRelativeFile(text, projectDirectory);
+            return relativeFile != null ? relativeFile.getPath() : projectDirectory.getPath();
+        }
+
+        @RequiredUIAccess
+        @Override
+        public void setValue(TextBox textBox, String text, boolean fireListeners) {
+            String path = FileUtil.toSystemIndependentName(text);
+
+            VirtualFile projectDirectory = myProject.getBaseDir();
+            if (projectDirectory != null) {
+                String basePath = projectDirectory.getPath();
+                if (path.equals(basePath)) {
+                    path = "";
                 }
-
-                textField.setText(path);
+                else if (path.startsWith(basePath + "/")) {
+                    path = path.substring(basePath.length() + 1);
+                }
             }
 
-            @Override
-            public void mouseReleased(MouseEvent mouseEvent) {
-            }
-
-            @Override
-            public void mouseEntered(MouseEvent mouseEvent) {
-            }
-
-            @Override
-            public void mouseExited(MouseEvent mouseEvent) {
-            }
-        };
-    }
-
-
-    private class ChangeDocumentListener implements DocumentListener {
-        @Override
-        public void insertUpdate(DocumentEvent e) {
-            setOkState();
-        }
-
-        @Override
-        public void removeUpdate(DocumentEvent e) {
-            setOkState();
-        }
-
-        @Override
-        public void changedUpdate(DocumentEvent e) {
-            setOkState();
+            textBox.setValue(path, fireListeners);
         }
     }
-
 }

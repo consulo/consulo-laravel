@@ -1,5 +1,7 @@
 package de.espend.idea.laravel.tests.blade.util;
 
+import org.junit.jupiter.api.Test;
+
 import de.espend.idea.laravel.blade.util.BladeTemplateUtil;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 
@@ -12,6 +14,7 @@ public class BladeTemplateUtilTest extends LaravelLightCodeInsightFixtureTestCas
     /**
      * @see BladeTemplateUtil#getParameterFromParameterDirective
      */
+    @Test
     public void testGetParameterFromParameterDirective() {
         assertEquals("foobar", BladeTemplateUtil.getParameterFromParameterDirective("'foobar'"));
         assertEquals("foobar", BladeTemplateUtil.getParameterFromParameterDirective("'foobar', []'"));

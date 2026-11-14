@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.controller;
 
-import com.intellij.patterns.PlatformPatterns;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.pattern.PlatformPatterns;
 import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.psi.elements.Method;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
@@ -21,6 +23,8 @@ public class ControllerReferencesTest extends LaravelLightCodeInsightFixtureTest
     protected String getTestDataPath() {
         return "src/test/java/de/espend/idea/laravel/tests/controller/fixtures";
     }
+
+    @Test
 
     public void testRouteParameter() {
         assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +
@@ -44,6 +48,8 @@ public class ControllerReferencesTest extends LaravelLightCodeInsightFixtureTest
         );
     }
 
+    @Test
+
     public void testRouteUsesInsideArray() {
         assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +
                 "Route::get('/', [\n" +
@@ -52,6 +58,8 @@ public class ControllerReferencesTest extends LaravelLightCodeInsightFixtureTest
             "FooController@foo", "Foo\\Controllers\\BarController@foo", "Group\\GroupController@foo"
         );
     }
+
+    @Test
 
     public void testRouteGroups() {
         assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +
@@ -71,6 +79,8 @@ public class ControllerReferencesTest extends LaravelLightCodeInsightFixtureTest
         );
     }
 
+    @Test
+
     public void testRouteGroupsStartsWithBackslashRemovesFirstChar() {
         assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +
                 "Route::group(['namespace' => '\\Foo\\Controllers'], function() {\n" +
@@ -88,6 +98,8 @@ public class ControllerReferencesTest extends LaravelLightCodeInsightFixtureTest
             )
         );
     }
+
+    @Test
 
     public void testThatTraitMethodUseOriginClassFqnAsCompletionTypeText() {
         assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +
@@ -113,6 +125,8 @@ public class ControllerReferencesTest extends LaravelLightCodeInsightFixtureTest
             new LookupElement.TailTextIsBlankAssert()
         );
     }
+
+    @Test
 
     public void testControllerCompletion() {
         assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +

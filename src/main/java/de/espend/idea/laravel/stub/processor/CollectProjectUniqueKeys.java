@@ -1,11 +1,10 @@
 package de.espend.idea.laravel.stub.processor;
 
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.search.GlobalSearchScope;
-import com.intellij.util.Processor;
-import com.intellij.util.indexing.FileBasedIndex;
-import com.intellij.util.indexing.ID;
-import org.jetbrains.annotations.NotNull;
+import consulo.project.Project;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.application.util.function.Processor;
+import consulo.language.psi.stub.FileBasedIndex;
+import consulo.index.io.ID;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -16,16 +15,13 @@ import java.util.Set;
  */
 public class CollectProjectUniqueKeys implements Processor<String> {
 
-    @NotNull
     private final Project project;
 
-    @NotNull
     private final ID id;
 
-    @NotNull
     private final Set<String> stringSet;
 
-    public CollectProjectUniqueKeys(@NotNull Project project, @NotNull ID id) {
+    public CollectProjectUniqueKeys(Project project, ID id) {
         this.project = project;
         this.id = id;
         this.stringSet = new HashSet<>();
@@ -50,8 +46,7 @@ public class CollectProjectUniqueKeys implements Processor<String> {
         return set;
     }
 
-    @NotNull
-    public static Set<String> collect(@NotNull Project project, @NotNull ID<String, ?> id) {
+    public static Set<String> collect(Project project, ID<String, ?> id) {
         CollectProjectUniqueKeys collector = new CollectProjectUniqueKeys(project, id);
         FileBasedIndex.getInstance().processAllKeys(id, collector, project);
         return collector.getResult();

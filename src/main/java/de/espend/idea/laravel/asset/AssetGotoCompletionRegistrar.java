@@ -1,18 +1,17 @@
 package de.espend.idea.laravel.asset;
 
-import com.intellij.codeInsight.lookup.LookupElement;
-import com.intellij.patterns.PlatformPatterns;
-import com.intellij.psi.PsiElement;
+import consulo.language.editor.completion.lookup.LookupElement;
+import consulo.language.pattern.PlatformPatterns;
+import consulo.language.psi.PsiElement;
 import com.jetbrains.php.lang.PhpLanguage;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
 import de.espend.idea.laravel.LaravelProjectComponent;
 import de.espend.idea.laravel.util.PsiElementUtils;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionProvider;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionRegistrar;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.GotoCompletionRegistrarParameter;
-import fr.adrienbrault.idea.symfony2plugin.util.MethodMatcher;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionProvider;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionRegistrar;
+import de.espend.idea.laravel.symfony.codeInsight.GotoCompletionRegistrarParameter;
+import de.espend.idea.laravel.symfony.util.MethodMatcher;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -65,13 +64,11 @@ public class AssetGotoCompletionRegistrar implements GotoCompletionRegistrar {
             super(stringLiteral);
         }
 
-        @NotNull
         @Override
         public Collection<LookupElement> getLookupElements() {
             return AssetUtil.getLookupElements(getProject());
         }
 
-        @NotNull
         @Override
         public Collection<PsiElement> getPsiTargets(StringLiteralExpression element) {
             String contents = element.getContents();

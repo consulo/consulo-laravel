@@ -1,8 +1,11 @@
 package de.espend.idea.laravel.tests.view;
 
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.testFramework.VfsTestUtil;
-import com.intellij.util.containers.ContainerUtil;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import org.junit.jupiter.api.Test;
+
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.util.collection.ContainerUtil;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 import de.espend.idea.laravel.view.ViewCollector;
 import de.espend.idea.laravel.view.dict.TemplatePath;
@@ -19,12 +22,21 @@ public class ViewCollectorTest extends LaravelLightCodeInsightFixtureTestCase {
         super.setUp();
 
         VirtualFile virtualFile = myFixture.copyFileToProject("ide-blade.json");
-        VfsTestUtil.createDir(virtualFile.getParent(), "res");
+        runWriteCommand(getProject(), () -> {
+            try {
+                virtualFile.getParent().createChildDirectory(this, "res");
+            }
+            catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
     }
 
     protected String getTestDataPath() {
         return "src/test/java/de/espend/idea/laravel/tests/view/fixtures";
     }
+
+    @Test
 
     public void testJsonConfigurationPathAreAdded() {
         Collection<TemplatePath> paths = ViewCollector.getPaths(getProject());

@@ -1,14 +1,14 @@
 package de.espend.idea.laravel.asset;
 
-import com.intellij.codeInsight.lookup.LookupElement;
-import com.intellij.codeInsight.lookup.LookupElementBuilder;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.vfs.VfsUtil;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.openapi.vfs.VirtualFileVisitor;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiManager;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.editor.completion.lookup.LookupElement;
+import consulo.language.icon.IconDescriptorUpdaters;
+import consulo.language.editor.completion.lookup.LookupElementBuilder;
+import consulo.project.Project;
+import consulo.virtualFileSystem.util.VirtualFileUtil;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.virtualFileSystem.util.VirtualFileVisitor;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiManager;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -24,25 +24,25 @@ public class AssetUtil {
         "public"
     };
 
-    public static Collection<LookupElement> getLookupElements(@NotNull Project project) {
+    public static Collection<LookupElement> getLookupElements(Project project) {
         Collection<LookupElement> lookupElements = new ArrayList<>();
 
         PsiManager psiManager = PsiManager.getInstance(project);
 
         for (String folder : FOLDERS) {
-            VirtualFile assetDir = VfsUtil.findRelativeFile(project.getBaseDir(), folder);
+            VirtualFile assetDir = VirtualFileUtil.findRelativeFile(project.getBaseDir(), folder);
             if(assetDir == null) {
                 continue;
             }
 
-            VfsUtil.visitChildrenRecursively(assetDir, new VirtualFileVisitor() {
+            VirtualFileUtil.visitChildrenRecursively(assetDir, new VirtualFileVisitor() {
                 @Override
-                public boolean visitFile(@NotNull VirtualFile virtualFile) {
+                public boolean visitFile(VirtualFile virtualFile) {
                     if(virtualFile.isDirectory()) {
                         return true;
                     }
 
-                    String filename = VfsUtil.getRelativePath(virtualFile, assetDir, '/');
+                    String filename = VirtualFileUtil.getRelativePath(virtualFile, assetDir, '/');
                     if(filename == null || filename.startsWith(".")) {
                         return true;
                     }
@@ -50,7 +50,7 @@ public class AssetUtil {
                     PsiFile psiFile = psiManager.findFile(virtualFile);
                     if(psiFile != null) {
                         LookupElementBuilder lookupElementBuilder = LookupElementBuilder.create(filename);
-                        lookupElementBuilder = lookupElementBuilder.withIcon(psiFile.getIcon(0));
+                        lookupElementBuilder = lookupElementBuilder.withIcon(IconDescriptorUpdaters.getIcon(psiFile, 0));
 
                         lookupElements.add(lookupElementBuilder);
                     }
@@ -66,17 +66,16 @@ public class AssetUtil {
     /**
      * Provide targets for given assets. Mainly inside "/public" folder of root
      */
-    @NotNull
-    public static Collection<VirtualFile> resolveAsset(@NotNull Project project, @NotNull String asset) {
+    public static Collection<VirtualFile> resolveAsset(Project project, String asset) {
         // normalize path
         String path = asset
             .replace("\\", "/")
             .replaceAll("/+", "/");
 
         return Stream.of(FOLDERS)
-            .map(folder -> VfsUtil.findRelativeFile(project.getBaseDir(), folder))
+            .map(folder -> VirtualFileUtil.findRelativeFile(project.getBaseDir(), folder))
             .filter(Objects::nonNull)
-            .map(relativeFile -> VfsUtil.findRelativeFile(relativeFile, path.split("/")))
+            .map(relativeFile -> VirtualFileUtil.findRelativeFile(relativeFile, path.split("/")))
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
     }

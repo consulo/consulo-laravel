@@ -1,5 +1,7 @@
 package de.espend.idea.laravel.tests.asset;
 
+import org.junit.jupiter.api.Test;
+
 import de.espend.idea.laravel.asset.AssetUtil;
 import de.espend.idea.laravel.tests.LaravelTempCodeInsightFixtureTestCase;
 
@@ -12,6 +14,7 @@ public class AssetUtilTempTest extends LaravelTempCodeInsightFixtureTestCase {
     /**
      * @see AssetUtil#getLookupElements
      */
+    @Test
     public void testGetLookupElements() {
         createFiles(".htaccess", "public/foo/bar.css", "public/bar.js");
 
@@ -28,6 +31,7 @@ public class AssetUtilTempTest extends LaravelTempCodeInsightFixtureTestCase {
     /**
      * @see AssetUtil#resolveAsset
      */
+    @Test
     public void testResolveAsset() {
         createFiles("public/foo/bar.css", "public/bar.js");
 

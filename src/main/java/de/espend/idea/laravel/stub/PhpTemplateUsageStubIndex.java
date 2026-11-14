@@ -1,13 +1,18 @@
 package de.espend.idea.laravel.stub;
 
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiRecursiveElementWalkingVisitor;
-import com.intellij.util.indexing.*;
-import com.intellij.util.io.DataExternalizer;
-import com.intellij.util.io.EnumeratorStringDescriptor;
-import com.intellij.util.io.KeyDescriptor;
-import com.intellij.util.io.VoidDataExternalizer;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.index.io.ID;
+import consulo.index.io.DataIndexer;
+import java.util.HashMap;
+
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiRecursiveElementWalkingVisitor;
+import consulo.language.psi.stub.*;
+import consulo.index.io.data.DataExternalizer;
+import consulo.index.io.EnumeratorStringDescriptor;
+import consulo.index.io.KeyDescriptor;
+import consulo.index.io.VoidDataExternalizer;
 import com.jetbrains.php.lang.psi.PhpFile;
 import com.jetbrains.php.lang.psi.elements.ClassReference;
 import com.jetbrains.php.lang.psi.elements.FunctionReference;
@@ -15,9 +20,7 @@ import com.jetbrains.php.lang.psi.elements.MethodReference;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
 import com.jetbrains.php.lang.psi.stubs.indexes.PhpConstantNameIndex;
 import de.espend.idea.laravel.LaravelProjectComponent;
-import gnu.trove.THashMap;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -26,6 +29,7 @@ import java.util.Set;
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
+@ExtensionImpl
 public class PhpTemplateUsageStubIndex extends FileBasedIndexExtension<String, Void> {
 
     public static final ID<String, Void> KEY = ID.create("de.espend.idea.laravel.template");
@@ -37,20 +41,17 @@ public class PhpTemplateUsageStubIndex extends FileBasedIndexExtension<String, V
         add("of");
     }};
 
-    @NotNull
     @Override
     public ID<String, Void> getName() {
         return KEY;
     }
 
-    @NotNull
     @Override
     public DataIndexer<String, Void, FileContent> getIndexer() {
         return new DataIndexer<String, Void, FileContent>() {
-            @NotNull
             @Override
-            public Map<String, Void> map(@NotNull FileContent inputData) {
-                final Map<String, Void> map = new THashMap<>();
+            public Map<String, Void> map(FileContent inputData) {
+                final Map<String, Void> map = new HashMap<>();
 
                 PsiFile psiFile = inputData.getPsiFile();
                 if(!LaravelProjectComponent.isEnabledForIndex(psiFile.getProject())) {
@@ -134,19 +135,16 @@ public class PhpTemplateUsageStubIndex extends FileBasedIndexExtension<String, V
         };
     }
 
-    @NotNull
     @Override
     public KeyDescriptor<String> getKeyDescriptor() {
         return EnumeratorStringDescriptor.INSTANCE;
     }
 
-    @NotNull
     @Override
     public DataExternalizer<Void> getValueExternalizer() {
         return VoidDataExternalizer.INSTANCE;
     }
 
-    @NotNull
     @Override
     public FileBasedIndex.InputFilter getInputFilter() {
         return PhpConstantNameIndex.PHP_INPUT_FILTER;

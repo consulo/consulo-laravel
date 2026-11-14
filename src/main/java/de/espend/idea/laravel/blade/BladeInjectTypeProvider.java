@@ -1,13 +1,12 @@
 package de.espend.idea.laravel.blade;
 
-import com.intellij.lang.injection.InjectedLanguageManager;
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiLanguageInjectionHost;
-import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.util.containers.ContainerUtil;
-import com.jetbrains.php.blade.injection.BladeVariableTypeProvider;
+import consulo.language.inject.InjectedLanguageManager;
+import consulo.project.Project;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiLanguageInjectionHost;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.util.collection.ContainerUtil;
 import com.jetbrains.php.blade.psi.BladeFileImpl;
 import com.jetbrains.php.blade.psi.BladePsiDirective;
 import com.jetbrains.php.blade.psi.BladePsiDirectiveParameter;
@@ -15,12 +14,13 @@ import com.jetbrains.php.blade.psi.BladePsiLanguageInjectionHost;
 import com.jetbrains.php.lang.psi.elements.PhpNamedElement;
 import com.jetbrains.php.lang.psi.elements.Variable;
 import com.jetbrains.php.lang.psi.resolve.types.PhpType;
-import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider3;
-import de.espend.idea.laravel.LaravelSettings;
+import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4;
+import consulo.annotation.component.ExtensionImpl;
+import de.espend.idea.laravel.LaravelProjectComponent;
 import de.espend.idea.laravel.blade.util.BladePsiUtil;
 import de.espend.idea.laravel.util.PsiElementUtils;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.Nullable;
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
@@ -29,16 +29,16 @@ import java.util.Set;
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
-public class BladeInjectTypeProvider implements PhpTypeProvider3 {
+@ExtensionImpl
+public class BladeInjectTypeProvider implements PhpTypeProvider4 {
     @Override
     public char getKey() {
         return '\u0177';
     }
 
-    @Nullable
     @Override
-    public PhpType getType(PsiElement element) {
-        if(!(element instanceof Variable) || !LaravelSettings.getInstance(element.getProject()).pluginEnabled){
+    public @Nullable PhpType getType(PsiElement element) {
+        if(!(element instanceof Variable) || !LaravelProjectComponent.isEnabled(element.getProject())){
             return null;
         }
 
@@ -69,14 +69,19 @@ public class BladeInjectTypeProvider implements PhpTypeProvider3 {
     }
 
     @Override
-    public Collection<? extends PhpNamedElement> getBySignature(String expression, Set<String> visited, int depth, Project project) {
+    public @Nullable PhpType complete(String expression, Project project) {
+        return null;
+    }
+
+    @Override
+    public @Nullable Collection<? extends PhpNamedElement> getBySignature(String expression, Set<String> visited, int depth, Project project) {
         return null;
     }
 
     /**
      *  Resolve PHP language injection in Blade
      *
-     *  @see BladeVariableTypeProvider#getHostPhpFileForInjectedIfExists
+     *  @see com.jetbrains.php.blade.injection.BladeVariableTypeProvider#getHostPhpFileForInjectedIfExists
      */
     @Nullable
     private static BladeFileImpl getHostBladeFileForInjectionIfExists(PsiElement element) {

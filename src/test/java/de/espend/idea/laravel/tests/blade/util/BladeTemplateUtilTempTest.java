@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.blade.util;
 
-import com.intellij.openapi.vfs.VirtualFile;
+import org.junit.jupiter.api.Test;
+
+import consulo.virtualFileSystem.VirtualFile;
 import de.espend.idea.laravel.LaravelSettings;
 import de.espend.idea.laravel.blade.util.BladeTemplateUtil;
 import de.espend.idea.laravel.tests.LaravelTempCodeInsightFixtureTestCase;
@@ -17,6 +19,7 @@ public class BladeTemplateUtilTempTest extends LaravelTempCodeInsightFixtureTest
     /**
      * @see BladeTemplateUtil#resolveTemplateName
      */
+    @Test
     public void testResolveTemplateNameByName() {
         LaravelSettings.getInstance(getProject()).templatePaths = Collections.singletonList(
             new TemplatePath("custom", "foo", true)
@@ -71,6 +74,7 @@ public class BladeTemplateUtilTempTest extends LaravelTempCodeInsightFixtureTest
     /**
      * @see BladeTemplateUtil#resolveTemplateName
      */
+    @Test
     public void testResolveTemplateNameByVirtualFile() {
         LaravelSettings.getInstance(getProject()).templatePaths = Collections.singletonList(
             new TemplatePath("custom", "foo", true)
@@ -101,6 +105,7 @@ public class BladeTemplateUtilTempTest extends LaravelTempCodeInsightFixtureTest
     /**
      * @see BladeTemplateUtil#resolveTemplateDirectory
      */
+    @Test
     public void testResolveTemplateDirectory() {
         LaravelSettings.getInstance(getProject()).templatePaths = Collections.singletonList(
             new TemplatePath("custom", "foo", true)
@@ -142,6 +147,7 @@ public class BladeTemplateUtilTempTest extends LaravelTempCodeInsightFixtureTest
     /**
      * @see BladeTemplateUtil#resolveTemplate
      */
+    @Test
     public void testResolveTemplate() {
         createFiles("resources/views/foobar/foo/foo_blade.blade.php");
 
@@ -177,6 +183,7 @@ public class BladeTemplateUtilTempTest extends LaravelTempCodeInsightFixtureTest
     /**
      * @see BladeTemplateUtil#normalizeTemplate
      */
+    @Test
     public void testNormalizeTemplate() {
         assertEquals("foo/bar", BladeTemplateUtil.normalizeTemplate("foo\\bar"));
         assertEquals("foo/bar", BladeTemplateUtil.normalizeTemplate("foo\\\\bar"));

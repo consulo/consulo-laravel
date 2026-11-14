@@ -1,7 +1,6 @@
 package de.espend.idea.laravel.translation.utils;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,7 +25,7 @@ public class TranslationUtil {
      * @return "hearthfire/messages"
      */
     @Nullable
-    public static String getNamespaceFromFilePath(@NotNull String path) {
+    public static String getNamespaceFromFilePath(String path) {
         for (Pattern pattern : PATTERNS) {
             Matcher matcher = pattern.matcher(path);
             if (!matcher.find()) {

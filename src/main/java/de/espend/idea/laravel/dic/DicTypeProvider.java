@@ -1,18 +1,19 @@
 package de.espend.idea.laravel.dic;
 
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.PsiElement;
+import consulo.project.Project;
+import consulo.language.psi.PsiElement;
 import com.jetbrains.php.PhpIndex;
 import com.jetbrains.php.lang.psi.elements.*;
 import com.jetbrains.php.lang.psi.resolve.types.PhpType;
-import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider3;
-import de.espend.idea.laravel.LaravelSettings;
+import com.jetbrains.php.lang.psi.resolve.types.PhpTypeProvider4;
+import consulo.annotation.component.ExtensionImpl;
+import de.espend.idea.laravel.LaravelProjectComponent;
 import de.espend.idea.laravel.dic.utils.LaravelDicUtil;
-import fr.adrienbrault.idea.symfony2plugin.Symfony2InterfacesUtil;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import fr.adrienbrault.idea.symfony2plugin.util.PhpTypeProviderUtil;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.Nullable;
+import de.espend.idea.laravel.symfony.Symfony2InterfacesUtil;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
+import de.espend.idea.laravel.symfony.util.PhpTypeProviderUtil;
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -22,7 +23,8 @@ import java.util.Set;
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
-public class DicTypeProvider implements PhpTypeProvider3 {
+@ExtensionImpl
+public class DicTypeProvider implements PhpTypeProvider4 {
 
     private final static char TRIM_KEY = '\u0197';
 
@@ -31,10 +33,9 @@ public class DicTypeProvider implements PhpTypeProvider3 {
         return '\u0196';
     }
 
-    @Nullable
     @Override
-    public PhpType getType(PsiElement psiElement) {
-        if (!LaravelSettings.getInstance(psiElement.getProject()).pluginEnabled) {
+    public @Nullable PhpType getType(PsiElement psiElement) {
+        if (!LaravelProjectComponent.isEnabled(psiElement.getProject())) {
             return null;
         }
 
@@ -63,7 +64,12 @@ public class DicTypeProvider implements PhpTypeProvider3 {
     }
 
     @Override
-    public Collection<? extends PhpNamedElement> getBySignature(String expression, Set<String> visited, int depth, Project project) {
+    public @Nullable PhpType complete(String expression, Project project) {
+        return null;
+    }
+
+    @Override
+    public @Nullable Collection<? extends PhpNamedElement> getBySignature(String expression, Set<String> visited, int depth, Project project) {
         int endIndex = expression.lastIndexOf(TRIM_KEY);
         if(endIndex == -1) {
             return null;

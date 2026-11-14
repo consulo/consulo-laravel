@@ -1,37 +1,39 @@
 package de.espend.idea.laravel.blade;
 
-import com.intellij.codeInsight.daemon.LineMarkerInfo;
-import com.intellij.codeInsight.daemon.LineMarkerProvider;
-import com.intellij.codeInsight.navigation.NavigationGutterIconBuilder;
-import com.intellij.navigation.GotoRelatedItem;
-import com.intellij.openapi.editor.markup.GutterIconRenderer;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.NotNullLazyValue;
-import com.intellij.openapi.util.Pair;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiManager;
-import com.intellij.psi.impl.source.tree.LeafPsiElement;
-import com.intellij.psi.search.GlobalSearchScope;
-import com.intellij.util.ConstantFunction;
-import com.intellij.util.indexing.FileBasedIndex;
-import com.intellij.util.indexing.ID;
+import consulo.language.editor.gutter.LineMarkerInfo;
+import consulo.language.editor.gutter.LineMarkerProvider;
+import consulo.language.editor.ui.navigation.NavigationGutterIconBuilder;
+import consulo.language.navigation.GotoRelatedItem;
+import consulo.codeEditor.markup.GutterIconRenderer;
+import consulo.project.Project;
+import consulo.application.util.NotNullLazyValue;
+import consulo.util.lang.Pair;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiManager;
+import consulo.language.psi.LeafPsiElement;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.language.psi.stub.FileBasedIndex;
+import consulo.index.io.ID;
 import com.jetbrains.php.PhpIcons;
 import com.jetbrains.php.blade.BladeFileType;
+import com.jetbrains.php.blade.BladeLanguage;
 import com.jetbrains.php.blade.psi.BladePsiDirectiveParameter;
 import com.jetbrains.php.blade.psi.BladeTokenTypes;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.Language;
+import consulo.language.editor.Pass;
+import consulo.ui.image.Image;
 import de.espend.idea.laravel.LaravelIcons;
 import de.espend.idea.laravel.LaravelProjectComponent;
 import de.espend.idea.laravel.blade.util.BladePsiUtil;
 import de.espend.idea.laravel.blade.util.BladeTemplateUtil;
 import de.espend.idea.laravel.stub.*;
 import de.espend.idea.laravel.util.PsiElementUtils;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
@@ -40,15 +42,21 @@ import java.util.stream.Collectors;
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
+@ExtensionImpl
 public class TemplateLineMarker implements LineMarkerProvider {
     @Nullable
     @Override
-    public LineMarkerInfo getLineMarkerInfo(@NotNull PsiElement psiElement) {
+    public LineMarkerInfo getLineMarkerInfo(PsiElement psiElement) {
         return null;
     }
 
     @Override
-    public void collectSlowLineMarkers(@NotNull List<? extends PsiElement> psiElements, @NotNull Collection<? super LineMarkerInfo<?>> lineMarkers) {
+    public Language getLanguage() {
+        return BladeLanguage.INSTANCE;
+    }
+
+    @Override
+    public void collectSlowLineMarkers(List<PsiElement> psiElements, Collection<LineMarkerInfo> lineMarkers) {
         // we need project element; so get it from first item
         if(psiElements.size() == 0) {
             return;
@@ -137,7 +145,7 @@ public class TemplateLineMarker implements LineMarkerProvider {
      * Extract parameter: @foobar('my_value')
      */
     @Nullable
-    private Pair<BladePsiDirectiveParameter, String> extractSectionParameter(@NotNull PsiElement psiElement) {
+    private Pair<BladePsiDirectiveParameter, String> extractSectionParameter(PsiElement psiElement) {
         PsiElement nextSibling = psiElement.getNextSibling();
 
         if(nextSibling instanceof BladePsiDirectiveParameter) {
@@ -153,8 +161,7 @@ public class TemplateLineMarker implements LineMarkerProvider {
     /**
      * Like this @section('sidebar')
      */
-    @NotNull
-    private Collection<LineMarkerInfo<?>> collectOverwrittenSection(@NotNull LeafPsiElement psiElement, @NotNull String sectionName, @NotNull LazyVirtualFileTemplateResolver resolver) {
+    private Collection<LineMarkerInfo<?>> collectOverwrittenSection(LeafPsiElement psiElement, String sectionName, LazyVirtualFileTemplateResolver resolver) {
         List<GotoRelatedItem> gotoRelatedItems = new ArrayList<>();
 
         for(PsiElement psiElement1 : psiElement.getContainingFile().getChildren()) {
@@ -184,8 +191,7 @@ public class TemplateLineMarker implements LineMarkerProvider {
         );
     }
 
-    @NotNull
-    private Collection<LineMarkerInfo<?>> collectTemplateFileRelatedFiles(@NotNull PsiFile psiFile, @NotNull LazyVirtualFileTemplateResolver resolver) {
+    private Collection<LineMarkerInfo<?>> collectTemplateFileRelatedFiles(PsiFile psiFile, LazyVirtualFileTemplateResolver resolver) {
         Collection<String> collectedTemplates = resolver.resolveTemplateName(psiFile);
         if(collectedTemplates.size() == 0) {
             return Collections.emptyList();
@@ -254,8 +260,7 @@ public class TemplateLineMarker implements LineMarkerProvider {
         return lineMarkers;
     }
 
-    @NotNull
-    private LineMarkerInfo getRelatedPopover(@NotNull String singleItemTitle, @NotNull String singleItemTooltipPrefix, @NotNull PsiElement lineMarkerTarget, @NotNull Collection<GotoRelatedItem> gotoRelatedItems, @NotNull Icon icon, String accessibleName) {
+    private LineMarkerInfo getRelatedPopover(String singleItemTitle, String singleItemTooltipPrefix, PsiElement lineMarkerTarget, Collection<GotoRelatedItem> gotoRelatedItems, Image icon, String accessibleName) {
         // single item has no popup
         String title = singleItemTitle;
         if(gotoRelatedItems.size() == 1) {
@@ -265,22 +270,23 @@ public class TemplateLineMarker implements LineMarkerProvider {
             }
         }
 
+        String tooltip = title;
         return new LineMarkerInfo<>(
             lineMarkerTarget,
             lineMarkerTarget.getTextRange(),
             icon,
-            new ConstantFunction<>(title),
+            Pass.LINE_MARKERS,
+            element -> tooltip,
             new RelatedPopupGotoLineMarker.NavigationHandler(gotoRelatedItems),
-            GutterIconRenderer.Alignment.RIGHT,
-            () -> accessibleName
+            GutterIconRenderer.Alignment.RIGHT
         );
     }
 
-    private void visitOverwrittenTemplateFile(@NotNull PsiFile psiFile, @NotNull List<GotoRelatedItem> gotoRelatedItems, @NotNull String sectionName, @NotNull LazyVirtualFileTemplateResolver resolver) {
+    private void visitOverwrittenTemplateFile(PsiFile psiFile, List<GotoRelatedItem> gotoRelatedItems, String sectionName, LazyVirtualFileTemplateResolver resolver) {
         visitOverwrittenTemplateFile(psiFile, gotoRelatedItems, sectionName, 10, resolver);
     }
 
-    private void visitOverwrittenTemplateFile(@NotNull PsiFile psiFile, @NotNull List<GotoRelatedItem> gotoRelatedItems, @NotNull String sectionName, int depth, @NotNull LazyVirtualFileTemplateResolver resolver) {
+    private void visitOverwrittenTemplateFile(PsiFile psiFile, List<GotoRelatedItem> gotoRelatedItems, String sectionName, int depth, LazyVirtualFileTemplateResolver resolver) {
         // simple secure recursive calls
         if(depth-- <= 0) {
             return;
@@ -311,8 +317,7 @@ public class TemplateLineMarker implements LineMarkerProvider {
      * Find all sub implementations of a section that are overwritten by an extends tag
      * Possible targets are: @section('sidebar')
      */
-    @NotNull
-    private Collection<LineMarkerInfo<?>> collectImplementsSection(@NotNull LeafPsiElement psiElement, @NotNull String sectionName, @NotNull LazyVirtualFileTemplateResolver resolver) {
+    private Collection<LineMarkerInfo<?>> collectImplementsSection(LeafPsiElement psiElement, String sectionName, LazyVirtualFileTemplateResolver resolver) {
         Collection<String> templateNames = resolver.resolveTemplateName(psiElement.getContainingFile());
         if(templateNames.size() == 0) {
             return Collections.emptyList();
@@ -348,8 +353,7 @@ public class TemplateLineMarker implements LineMarkerProvider {
     /**
      * Support: @stack('foobar')
      */
-    @NotNull
-    private Collection<LineMarkerInfo<?>> collectStackImplements(@NotNull LeafPsiElement psiElement, @NotNull String sectionName, @NotNull LazyVirtualFileTemplateResolver resolver) {
+    private Collection<LineMarkerInfo<?>> collectStackImplements(LeafPsiElement psiElement, String sectionName, LazyVirtualFileTemplateResolver resolver) {
         Collection<String> templateNames = resolver.resolveTemplateName(psiElement.getContainingFile());
         if(templateNames.size() == 0) {
             return Collections.emptyList();
@@ -385,8 +389,7 @@ public class TemplateLineMarker implements LineMarkerProvider {
     /**
      * Support: @push('foobar')
      */
-    @NotNull
-    private Collection<LineMarkerInfo<?>> collectPushOverwrites(@NotNull LeafPsiElement psiElement, @NotNull String sectionName) {
+    private Collection<LineMarkerInfo<?>> collectPushOverwrites(LeafPsiElement psiElement, String sectionName) {
         final List<GotoRelatedItem> gotoRelatedItems = new ArrayList<>();
 
         BladeTemplateUtil.visitUpPath(psiElement.getContainingFile(), 10, parameter -> {
@@ -407,8 +410,7 @@ public class TemplateLineMarker implements LineMarkerProvider {
     /**
      * Support: @slot('foobar')
      */
-    @NotNull
-    private Collection<LineMarkerInfo<?>> collectSlotOverwrites(@NotNull LeafPsiElement psiElement, @NotNull BladePsiDirectiveParameter parameter, @NotNull String sectionName, @NotNull LazyVirtualFileTemplateResolver resolver) {
+    private Collection<LineMarkerInfo<?>> collectSlotOverwrites(LeafPsiElement psiElement, BladePsiDirectiveParameter parameter, String sectionName, LazyVirtualFileTemplateResolver resolver) {
         String component = BladePsiUtil.findComponentForSlotScope(parameter);
         if(component == null) {
             return Collections.emptyList();
@@ -442,18 +444,15 @@ public class TemplateLineMarker implements LineMarkerProvider {
      * Provide navigation for all rendering calls in php controller of given template names
      */
     private static class ControllerRenderViewCollectionNotNullLazyValue extends NotNullLazyValue<Collection<? extends PsiElement>> {
-        @NotNull
         private final Project project;
 
-        @NotNull
         private final Collection<String> templateNames;
 
-        private ControllerRenderViewCollectionNotNullLazyValue(@NotNull Project project, @NotNull Collection<String> templateNames) {
+        private ControllerRenderViewCollectionNotNullLazyValue(Project project, Collection<String> templateNames) {
             this.project = project;
             this.templateNames = templateNames;
         }
 
-        @NotNull
         @Override
         protected Collection<? extends PsiElement> compute() {
             Collection<VirtualFile> files = new HashSet<>();
@@ -489,18 +488,15 @@ public class TemplateLineMarker implements LineMarkerProvider {
      * Provide navigation for all rendering calls in php controller of given template names
      */
     private static class TemplateIncludeCollectionNotNullLazyValue extends NotNullLazyValue<Collection<? extends PsiElement>> {
-        @NotNull
         private final Project project;
 
-        @NotNull
         private final Collection<String> templateNames;
 
-        private TemplateIncludeCollectionNotNullLazyValue(@NotNull Project project, @NotNull Collection<String> templateNames) {
+        private TemplateIncludeCollectionNotNullLazyValue(Project project, Collection<String> templateNames) {
             this.project = project;
             this.templateNames = templateNames;
         }
 
-        @NotNull
         @Override
         protected Collection<? extends PsiElement> compute() {
             Collection<VirtualFile> virtualFiles = new ArrayList<>();

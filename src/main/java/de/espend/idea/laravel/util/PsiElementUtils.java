@@ -1,16 +1,15 @@
 package de.espend.idea.laravel.util;
 
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiManager;
+import consulo.project.Project;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiManager;
 import com.jetbrains.php.lang.psi.elements.FunctionReference;
 import com.jetbrains.php.lang.psi.elements.ParameterList;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import fr.adrienbrault.idea.symfony2plugin.util.ParameterBag;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
+import de.espend.idea.laravel.symfony.util.ParameterBag;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -48,7 +47,7 @@ public class PsiElementUtils {
         return text.replaceAll("^\"|\"$|\'|\'$", "");
     }
 
-    public static boolean isFunctionReference(@NotNull PsiElement psiElement, @NotNull  String functionName,  int parameterIndex) {
+    public static boolean isFunctionReference(PsiElement psiElement, String functionName,  int parameterIndex) {
 
         PsiElement parameterList = psiElement.getParent();
         if(!(parameterList instanceof ParameterList)) {
@@ -68,8 +67,7 @@ public class PsiElementUtils {
         return functionName.equals(((FunctionReference) functionCall).getName());
     }
 
-    @NotNull
-    public static Collection<PsiFile> convertVirtualFilesToPsiFiles(@NotNull Project project, @NotNull Collection<VirtualFile> files) {
+    public static Collection<PsiFile> convertVirtualFilesToPsiFiles(Project project, Collection<VirtualFile> files) {
         Collection<PsiFile> psiFiles = new HashSet<>();
 
         PsiManager psiManager = null;

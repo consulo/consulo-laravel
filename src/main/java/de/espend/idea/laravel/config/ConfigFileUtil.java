@@ -1,9 +1,8 @@
 package de.espend.idea.laravel.config;
 
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.openapi.vfs.VirtualFile;
-import org.jetbrains.annotations.NotNull;
+import consulo.project.Project;
+import consulo.util.lang.StringUtil;
+import consulo.virtualFileSystem.VirtualFile;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,7 +34,7 @@ public class ConfigFileUtil
 
         private String keyPrefix;
 
-        ConfigFileMatchResult(boolean matches, @NotNull String keyPrefix) {
+        ConfigFileMatchResult(boolean matches, String keyPrefix) {
             this.matches = matches;
             this.keyPrefix = keyPrefix;
         }
@@ -44,7 +43,6 @@ public class ConfigFileUtil
             return matches;
         }
 
-        @NotNull
         public String getKeyPrefix() {
             return keyPrefix;
         }

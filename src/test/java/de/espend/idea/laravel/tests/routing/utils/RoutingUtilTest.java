@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.routing.utils;
 
-import com.intellij.psi.PsiFile;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.psi.PsiFile;
 import de.espend.idea.laravel.routing.utils.RoutingUtil;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 
@@ -29,6 +31,8 @@ public class RoutingUtilTest extends LaravelLightCodeInsightFixtureTestCase {
         return "src/test/java/de/espend/idea/laravel/tests/routing/utils/fixtures";
     }
 
+    @Test
+
     public void testGetRoutesAsNames() {
         assertContainsElements(
             Arrays.asList("profile1", "profile2", "profile3", "profile4"),
@@ -36,11 +40,15 @@ public class RoutingUtilTest extends LaravelLightCodeInsightFixtureTestCase {
         );
     }
 
+    @Test
+
     public void testGetRoutesAsNamesNotInsideRouteClassReference() {
         Collection<String> routesAsNames = RoutingUtil.getRoutesAsNames(this.psiFile);
         assertFalse(routesAsNames.contains("foo"));
         assertFalse(routesAsNames.contains("var"));
     }
+
+    @Test
 
     public void testGetRoutesAsTargets() {
         for (String s : Arrays.asList("profile1", "profile2", "profile3", "profile4")) {
@@ -48,9 +56,13 @@ public class RoutingUtilTest extends LaravelLightCodeInsightFixtureTestCase {
         }
     }
 
+    @Test
+
     public void testGetRoutesAsTargetsForProjectOfLaravel53() {
         assertSize(1, RoutingUtil.getRoutesAsTargets(getProject(), "profile_api"));
     }
+
+    @Test
 
     public void testRoutesCollectionOnProjectScope() {
         for (String s : Arrays.asList("profile1", "profile2", "profile3", "profile4")) {

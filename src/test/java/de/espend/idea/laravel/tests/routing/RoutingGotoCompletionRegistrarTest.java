@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.routing;
 
-import com.intellij.patterns.PlatformPatterns;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.pattern.PlatformPatterns;
 import com.jetbrains.php.lang.PhpFileType;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 
@@ -24,6 +26,8 @@ public class RoutingGotoCompletionRegistrarTest extends LaravelLightCodeInsightF
         return "src/test/java/de/espend/idea/laravel/tests/routing/fixtures";
     }
 
+    @Test
+
     public void testRouteNameReferencesAsFunction() {
         for (String s : new String[]{"route", "link_to_route"}) {
             assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +
@@ -37,6 +41,8 @@ public class RoutingGotoCompletionRegistrarTest extends LaravelLightCodeInsightF
             );
         }
     }
+
+    @Test
 
     public void testRouteNameReferencesAsMethod() {
         Collection<String[]> providers = new ArrayList<String[]>() {{

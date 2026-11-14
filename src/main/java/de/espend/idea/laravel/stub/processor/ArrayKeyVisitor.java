@@ -1,6 +1,6 @@
 package de.espend.idea.laravel.stub.processor;
 
-import com.intellij.psi.PsiElement;
+import consulo.language.psi.PsiElement;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>

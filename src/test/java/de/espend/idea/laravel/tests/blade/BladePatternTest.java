@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.blade;
 
-import com.intellij.psi.PsiElement;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.psi.PsiElement;
 import com.jetbrains.php.blade.BladeFileType;
 import com.jetbrains.php.blade.psi.BladeTokenTypes;
 import de.espend.idea.laravel.blade.BladePattern;
@@ -14,6 +16,7 @@ public class BladePatternTest extends LaravelLightCodeInsightFixtureTestCase {
     /**
      * @see de.espend.idea.laravel.blade.BladePattern#getDirectiveParameterPattern
      */
+    @Test
     public void testGetDirectiveParameterPattern() {
         // now HTML elements
         if(true) return;
@@ -27,6 +30,7 @@ public class BladePatternTest extends LaravelLightCodeInsightFixtureTestCase {
     /**
      * @see de.espend.idea.laravel.blade.BladePattern#getDirectiveWithAdditionalParameterPattern
      */
+    @Test
     public void testGetDirectiveParameterWithAdditionalParameterPattern() {
         // now HTML elements
         if(true) return;
@@ -40,6 +44,7 @@ public class BladePatternTest extends LaravelLightCodeInsightFixtureTestCase {
     /**
      * @see de.espend.idea.laravel.blade.BladePattern#getTextBlockContentVariablePattern
      */
+    @Test
     public void testGetTextBlockContentVariablePattern() {
         PsiElement fromText = BladePsiElementFactory.createFromText(
             getProject(),

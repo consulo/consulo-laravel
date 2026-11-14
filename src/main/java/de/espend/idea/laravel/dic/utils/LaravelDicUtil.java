@@ -1,17 +1,20 @@
 package de.espend.idea.laravel.dic.utils;
 
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.Key;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiRecursiveElementVisitor;
-import com.intellij.psi.util.*;
+import consulo.application.util.CachedValue;
+import consulo.application.util.CachedValueProvider;
+import consulo.application.util.CachedValuesManager;
+import consulo.language.psi.PsiModificationTracker;
+import consulo.project.Project;
+import consulo.util.dataholder.Key;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiRecursiveElementVisitor;
+import consulo.language.psi.util.*;
 import com.jetbrains.php.PhpIndex;
 import com.jetbrains.php.lang.parser.PhpElementTypes;
 import com.jetbrains.php.lang.psi.PhpPsiUtil;
 import com.jetbrains.php.lang.psi.elements.*;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
 
@@ -22,7 +25,7 @@ public class LaravelDicUtil {
 
     private static final Key<CachedValue<Map<String, Collection<String>>>> DIC_CACHE = new Key<>("LaravelDicUtilMap");
 
-    synchronized public static Map<String, Collection<String>> getDicMap(@NotNull final Project project) {
+    synchronized public static Map<String, Collection<String>> getDicMap(final Project project) {
         CachedValue<Map<String, Collection<String>>> cache = project.getUserData(DIC_CACHE);
 
         if(cache == null) {
@@ -47,7 +50,7 @@ public class LaravelDicUtil {
         return cache.getValue();
     }
 
-    public static Collection<PsiElement> getDicTargets(@NotNull final Project project, @NotNull String dicName) {
+    public static Collection<PsiElement> getDicTargets(final Project project, String dicName) {
         Map<String, Collection<String>> dicMap = getDicMap(project);
         if(!dicMap.containsKey(dicName)) {
             return Collections.emptyList();
@@ -61,7 +64,7 @@ public class LaravelDicUtil {
         return targets;
     }
 
-    public static Map<String, Collection<String>> getCoreAliasMap(@NotNull Project project) {
+    public static Map<String, Collection<String>> getCoreAliasMap(Project project) {
         final Map<String, Collection<String>> map = new HashMap<>();
 
         visitRegisterCoreContainerAliases(project, (value, keyName) -> {
@@ -111,7 +114,7 @@ public class LaravelDicUtil {
         return map;
     }
 
-    public static Collection<String> getCoreAliases(@NotNull Project project) {
+    public static Collection<String> getCoreAliases(Project project) {
         final Collection<String> aliases = new HashSet<>();
 
         visitRegisterCoreContainerAliases(project, (value, keyName) ->
@@ -121,7 +124,7 @@ public class LaravelDicUtil {
         return aliases;
     }
 
-    public static void visitRegisterCoreContainerAliases(@NotNull Project project, @NotNull DicAliasVisitor visitor) {
+    public static void visitRegisterCoreContainerAliases(Project project, DicAliasVisitor visitor) {
         for (PhpClass phpClass : PhpElementsUtil.getClassesOrInterfaces(project, "Illuminate\\Foundation\\Application")) {
             Method registerMethod = phpClass.findMethodByName("registerCoreContainerAliases");
             if(registerMethod == null) {
@@ -160,7 +163,7 @@ public class LaravelDicUtil {
         }
     }
 
-    public static Map<String, Collection<String>> getServiceProviderMap(@NotNull Project project) {
+    public static Map<String, Collection<String>> getServiceProviderMap(Project project) {
 
         Map<String, Collection<String>> map = new HashMap<>();
 
@@ -217,7 +220,7 @@ public class LaravelDicUtil {
     }
 
     interface DicAliasVisitor {
-        void visit(@NotNull PsiElement value, @NotNull String keyName);
+        void visit(PsiElement value, String keyName);
     }
 
     private static class AppDicRecursiveElementVisitor extends PsiRecursiveElementVisitor {

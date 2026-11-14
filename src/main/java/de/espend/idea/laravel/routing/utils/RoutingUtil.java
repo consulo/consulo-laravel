@@ -1,23 +1,26 @@
 package de.espend.idea.laravel.routing.utils;
 
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.Key;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiManager;
-import com.intellij.psi.PsiRecursiveElementVisitor;
-import com.intellij.psi.search.GlobalSearchScope;
-import com.intellij.psi.util.*;
-import com.intellij.util.indexing.FileBasedIndex;
+import consulo.application.util.CachedValue;
+import consulo.application.util.CachedValueProvider;
+import consulo.application.util.CachedValuesManager;
+import consulo.language.psi.PsiModificationTracker;
+import consulo.project.Project;
+import consulo.util.dataholder.Key;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiManager;
+import consulo.language.psi.PsiRecursiveElementVisitor;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.language.psi.util.*;
+import consulo.language.psi.stub.FileBasedIndex;
 import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.psi.elements.*;
 import de.espend.idea.laravel.stub.RouteIndexExtension;
 import de.espend.idea.laravel.stub.processor.CollectProjectUniqueKeys;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
 
@@ -32,7 +35,7 @@ public class RoutingUtil {
 
     static final String[] REST_METHODS = new String[]{"index", "create", "store", "show", "edit", "update", "destroy"};
 
-    public static Collection<PsiElement> getRoutesAsTargets(@NotNull PsiFile psiFile, final @NotNull String routeName) {
+    public static Collection<PsiElement> getRoutesAsTargets(PsiFile psiFile, final String routeName) {
         final Set<PsiElement> names = new HashSet<>();
 
         visitRoutesForAs(psiFile, (psiElement, name) -> {
@@ -44,7 +47,7 @@ public class RoutingUtil {
         return names;
     }
 
-    public static Collection<PsiElement> getRoutesAsTargets(@NotNull Project project, @NotNull String routeName) {
+    public static Collection<PsiElement> getRoutesAsTargets(Project project, String routeName) {
         Set<PsiElement> targets = new HashSet<>();
 
         Set<VirtualFile> virtualFiles = new HashSet<>();
@@ -66,8 +69,7 @@ public class RoutingUtil {
         return targets;
     }
 
-    @NotNull
-    public static Collection<String> getRoutesAsNames(final @NotNull Project project) {
+    public static Collection<String> getRoutesAsNames(final Project project) {
         CachedValue<Collection<String>> cache = project.getUserData(ROUTE_NAMES);
 
         if(cache == null) {
@@ -85,7 +87,7 @@ public class RoutingUtil {
         return cache.getValue();
     }
 
-    public static Collection<String> getRoutesAsNames(@NotNull PsiFile psiFile) {
+    public static Collection<String> getRoutesAsNames(PsiFile psiFile) {
         final Set<String> names = new HashSet<>();
 
         visitRoutesForAs(psiFile, (psiElement, name) ->
@@ -95,20 +97,19 @@ public class RoutingUtil {
         return names;
     }
 
-    public static void visitRoutesForAs(@NotNull PsiFile psiFile, @NotNull RouteAsNameVisitor visitor) {
+    public static void visitRoutesForAs(PsiFile psiFile, RouteAsNameVisitor visitor) {
         psiFile.acceptChildren(new RouteNamePsiRecursiveElementVisitor(visitor));
     }
 
     public interface RouteAsNameVisitor {
-        void visit(@NotNull PsiElement psiElement, @NotNull String name);
+        void visit(PsiElement psiElement, String name);
     }
 
     private static class RouteNamePsiRecursiveElementVisitor extends PsiRecursiveElementVisitor {
 
-        @NotNull
         private final RouteAsNameVisitor visitor;
 
-        public RouteNamePsiRecursiveElementVisitor(@NotNull RouteAsNameVisitor visitor) {
+        public RouteNamePsiRecursiveElementVisitor(RouteAsNameVisitor visitor) {
             this.visitor = visitor;
         }
 
@@ -154,12 +155,11 @@ public class RoutingUtil {
         /**
          * Returns route name prefix, based on Route::group(['as' => values
          */
-        @NotNull
         private String getRouteNamePrefix(PsiElement element) {
             return StringUtils.join(RouteGroupUtil.getRouteGroupPropertiesCollection(element, "as"), "");
         }
 
-        private void visitAs(@NotNull MethodReference methodReference, @NotNull String prefix) {
+        private void visitAs(MethodReference methodReference, String prefix) {
 
             PsiElement[] parameters = methodReference.getParameters();
             int indexParameter = 1;
@@ -185,7 +185,7 @@ public class RoutingUtil {
             this.visitor.visit(arrayValue, prefix + contents);
         }
 
-        private void visitName(@NotNull MethodReference methodReference, @NotNull String prefix) {
+        private void visitName(MethodReference methodReference, String prefix) {
             PsiElement[] parameters = methodReference.getParameters();
             if(parameters.length < 1 || !(parameters[0] instanceof StringLiteralExpression)) {
                 return;
@@ -205,7 +205,7 @@ public class RoutingUtil {
          * @param methodReference Route::resource element
          * @param prefix          Prefix got from ['as' => ...] values from parent Route::group elements
          */
-        private void visitResource(@NotNull MethodReference methodReference, @NotNull String prefix) {
+        private void visitResource(MethodReference methodReference, String prefix) {
             PsiElement[] parameters = methodReference.getParameters();
             if(parameters.length < 2 || !(parameters[0] instanceof StringLiteralExpression)) {
                 return;
@@ -232,7 +232,7 @@ public class RoutingUtil {
          * @param parameters Route::resource method reference parameters
          * @return Collection of full Route::resource names, like ["users.index", "users.show"]
          */
-        private Collection<String> getResourceRouteNames(@NotNull PsiElement[] parameters, @NotNull String prefix) {
+        private Collection<String> getResourceRouteNames(PsiElement[] parameters, String prefix) {
             Map<String, String> restMethods = new HashMap<>();
             for(String method : REST_METHODS) {
                 restMethods.put(method, prefix + method);

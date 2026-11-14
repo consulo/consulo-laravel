@@ -1,26 +1,28 @@
 package de.espend.idea.laravel.completion;
 
-import com.intellij.codeInsight.completion.CompletionConfidence;
-import com.intellij.openapi.project.Project;
-import com.intellij.patterns.PlatformPatterns;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.util.ThreeState;
+import com.jetbrains.php.lang.PhpLanguage;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.Language;
+import consulo.language.editor.completion.CompletionConfidence;
+import consulo.project.Project;
+import consulo.language.pattern.PlatformPatterns;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.util.lang.ThreeState;
 import com.jetbrains.php.lang.psi.PhpFile;
 import com.jetbrains.php.lang.psi.elements.*;
 import de.espend.idea.laravel.LaravelProjectComponent;
 import de.espend.idea.laravel.LaravelSettings;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import org.jetbrains.annotations.NotNull;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
+@ExtensionImpl(id = "laravelAsTrue") // upstream id "asTrue" order="first": first is rejected for plugins; no PHP confidence to precede
 public class PhpParameterStringCompletionConfidence extends CompletionConfidence {
 
-    @NotNull
     @Override
-    public ThreeState shouldSkipAutopopup(@NotNull PsiElement contextElement, @NotNull PsiFile psiFile, int offset) {
+    public ThreeState shouldSkipAutopopup(PsiElement contextElement, PsiFile psiFile, int offset) {
 
         if(!(psiFile instanceof PhpFile)) {
             return ThreeState.UNSURE;
@@ -59,5 +61,10 @@ public class PhpParameterStringCompletionConfidence extends CompletionConfidence
         }
 
         return ThreeState.UNSURE;
+    }
+
+    @Override
+    public Language getLanguage() {
+        return PhpLanguage.INSTANCE;
     }
 }

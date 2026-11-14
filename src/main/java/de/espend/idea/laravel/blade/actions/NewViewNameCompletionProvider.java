@@ -1,14 +1,13 @@
 package de.espend.idea.laravel.blade.actions;
 
-import com.intellij.codeInsight.completion.CompletionResultSet;
-import com.intellij.codeInsight.lookup.LookupElement;
-import com.intellij.codeInsight.lookup.LookupElementBuilder;
-import com.intellij.openapi.vfs.VfsUtil;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.openapi.vfs.VirtualFileVisitor;
-import com.intellij.util.TextFieldCompletionProvider;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.editor.completion.CompletionResultSet;
+import consulo.language.editor.completion.lookup.LookupElement;
+import consulo.language.editor.completion.lookup.LookupElementBuilder;
+import consulo.virtualFileSystem.util.VirtualFileUtil;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.virtualFileSystem.util.VirtualFileVisitor;
+import consulo.language.editor.ui.awt.TextFieldCompletionProvider;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,9 +22,9 @@ public class NewViewNameCompletionProvider extends TextFieldCompletionProvider {
 
         completions = new ArrayList<>();
 
-        VfsUtil.visitChildrenRecursively(targetDirectory, new VirtualFileVisitor() {
+        VirtualFileUtil.visitChildrenRecursively(targetDirectory, new VirtualFileVisitor() {
             @Override
-            public boolean visitFile(@NotNull VirtualFile file) {
+            public boolean visitFile(VirtualFile file) {
 
                 if(!file.isDirectory()) {
                     return true;
@@ -41,7 +40,7 @@ public class NewViewNameCompletionProvider extends TextFieldCompletionProvider {
     }
 
     @Override
-    protected void addCompletionVariants(@NotNull String s, int i, @NotNull String s1, @NotNull CompletionResultSet completionResultSet) {
+    public void addCompletionVariants(String s, int i, String s1, CompletionResultSet completionResultSet) {
 
         completionResultSet.addAllElements(completions);
     }

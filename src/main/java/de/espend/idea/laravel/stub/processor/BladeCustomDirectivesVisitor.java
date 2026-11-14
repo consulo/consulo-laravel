@@ -1,12 +1,11 @@
 package de.espend.idea.laravel.stub.processor;
 
-import com.intellij.openapi.util.Pair;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiRecursiveElementVisitor;
+import consulo.util.lang.Pair;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiRecursiveElementVisitor;
 import com.jetbrains.php.lang.psi.elements.MethodReference;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
-import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.PhpElementsUtil;
-import org.jetbrains.annotations.NotNull;
+import de.espend.idea.laravel.symfony.codeInsight.utils.PhpElementsUtil;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -23,7 +22,7 @@ public class BladeCustomDirectivesVisitor extends PsiRecursiveElementVisitor {
 
     private Consumer<Pair<PsiElement, String>> consumer;
 
-    public BladeCustomDirectivesVisitor(@NotNull Consumer<Pair<PsiElement, String>> consumer) {
+    public BladeCustomDirectivesVisitor(Consumer<Pair<PsiElement, String>> consumer) {
         this.consumer = consumer;
     }
 

@@ -1,5 +1,7 @@
 package de.espend.idea.laravel.tests.translation;
 
+import org.junit.jupiter.api.Test;
+
 import com.jetbrains.php.lang.PhpFileType;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
 
@@ -21,6 +23,8 @@ public class TranslationReferencesTest extends LaravelLightCodeInsightFixtureTes
         return "src/test/java/de/espend/idea/laravel/tests/translation/fixtures";
     }
 
+    @Test
+
     public void testThatCompletionContainsTranslation() {
         assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +
                 "/** @var $t \\Illuminate\\Translation\\Translator **/ \n" +
@@ -28,6 +32,8 @@ public class TranslationReferencesTest extends LaravelLightCodeInsightFixtureTes
             "messages.foo", "admin/messages.foo"
         );
     }
+
+    @Test
 
     public void testThatNavigationContainsTranslation() {
         assertNavigationMatch(PhpFileType.INSTANCE, "<?php\n" +

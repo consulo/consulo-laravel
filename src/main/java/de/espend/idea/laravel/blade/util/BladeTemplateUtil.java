@@ -1,17 +1,17 @@
 package de.espend.idea.laravel.blade.util;
 
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.Pair;
-import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.openapi.vfs.VfsUtil;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiManager;
-import com.intellij.psi.PsiRecursiveElementWalkingVisitor;
-import com.intellij.psi.search.GlobalSearchScope;
-import com.intellij.psi.tree.IElementType;
-import com.intellij.util.indexing.FileBasedIndex;
+import consulo.project.Project;
+import consulo.util.lang.Pair;
+import consulo.util.lang.StringUtil;
+import consulo.virtualFileSystem.util.VirtualFileUtil;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiManager;
+import consulo.language.psi.PsiRecursiveElementWalkingVisitor;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.language.ast.IElementType;
+import consulo.language.psi.stub.FileBasedIndex;
 import com.jetbrains.php.blade.BladeFileType;
 import com.jetbrains.php.blade.psi.BladeDirectiveElementType;
 import com.jetbrains.php.blade.psi.BladePsiDirectiveParameter;
@@ -25,9 +25,8 @@ import de.espend.idea.laravel.stub.BladeExtendsStubIndex;
 import de.espend.idea.laravel.util.PsiElementUtils;
 import de.espend.idea.laravel.view.ViewCollector;
 import de.espend.idea.laravel.view.dict.TemplatePath;
-import org.apache.commons.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -42,8 +41,7 @@ public class BladeTemplateUtil {
         add("of");
     }};
 
-    @NotNull
-    public static Set<VirtualFile> resolveTemplateName(@NotNull Project project, @NotNull String templateName) {
+    public static Set<VirtualFile> resolveTemplateName(Project project, String templateName) {
         Set<String> templateNames = new HashSet<>();
 
         int i = templateName.indexOf("::");
@@ -74,7 +72,7 @@ public class BladeTemplateUtil {
             }
 
             for(String templateRelative: templateNames) {
-                VirtualFile viewsDir = VfsUtil.findRelativeFile(templateRelative, viewDir);
+                VirtualFile viewsDir = VirtualFileUtil.findRelativeFile(templateRelative, viewDir);
                 if(viewsDir != null) {
                     templateFiles.add(viewsDir);
                 }
@@ -85,13 +83,11 @@ public class BladeTemplateUtil {
         return templateFiles;
     }
 
-    @NotNull
-    public static Collection<String> resolveTemplateName(@NotNull PsiFile psiFile) {
+    public static Collection<String> resolveTemplateName(PsiFile psiFile) {
         return resolveTemplateName(psiFile.getProject(), psiFile.getVirtualFile());
     }
 
-    @NotNull
-    public static Collection<String> resolveTemplateName(@NotNull Project project, @NotNull VirtualFile virtualFile) {
+    public static Collection<String> resolveTemplateName(Project project, VirtualFile virtualFile) {
         Set<String> templateNames = new HashSet<>();
 
         for(TemplatePath templatePath : ViewCollector.getPaths(project)) {
@@ -100,7 +96,7 @@ public class BladeTemplateUtil {
                 continue;
             }
 
-            String relativePath = VfsUtil.getRelativePath(virtualFile, viewDir);
+            String relativePath = VirtualFileUtil.getRelativePath(virtualFile, viewDir);
             if(relativePath != null) {
                 relativePath = stripTemplateExtensions(relativePath);
 
@@ -115,8 +111,7 @@ public class BladeTemplateUtil {
         return templateNames;
     }
 
-    @NotNull
-    public static Set<VirtualFile> resolveTemplateDirectory(@NotNull Project project, @NotNull String directory) {
+    public static Set<VirtualFile> resolveTemplateDirectory(Project project, String directory) {
         int i = directory.indexOf("::");
         String ns = null;
         if(i > 0) {
@@ -139,7 +134,7 @@ public class BladeTemplateUtil {
                 continue;
             }
 
-            VirtualFile viewsDir = VfsUtil.findRelativeFile(directory, viewDir);
+            VirtualFile viewsDir = VirtualFileUtil.findRelativeFile(directory, viewDir);
             if(viewsDir != null) {
                 templateFiles.add(viewsDir);
             }
@@ -148,23 +143,23 @@ public class BladeTemplateUtil {
         return templateFiles;
     }
 
-    public static void visitSection(@NotNull PsiFile psiFile, final DirectiveParameterVisitor visitor) {
+    public static void visitSection(PsiFile psiFile, final DirectiveParameterVisitor visitor) {
         psiFile.acceptChildren(new DirectivePsiRecursiveElementWalkingVisitor(visitor, BladeTokenTypes.SECTION_DIRECTIVE));
     }
 
-    public static void visitExtends(final @NotNull PsiFile psiFile, final DirectiveParameterVisitor visitor) {
+    public static void visitExtends(final PsiFile psiFile, final DirectiveParameterVisitor visitor) {
         psiFile.acceptChildren(new DirectivePsiRecursiveElementWalkingVisitor(visitor, BladeTokenTypes.EXTENDS_DIRECTIVE));
     }
 
-    public static void visitYield(@NotNull PsiFile psiFile, DirectiveParameterVisitor visitor) {
+    public static void visitYield(PsiFile psiFile, DirectiveParameterVisitor visitor) {
         psiFile.acceptChildren(new DirectivePsiRecursiveElementWalkingVisitor(visitor, BladeTokenTypes.YIELD_DIRECTIVE));
     }
 
-    public static void visit(@NotNull PsiFile psiFile, @NotNull BladeDirectiveElementType elementType, @NotNull DirectiveParameterVisitor visitor) {
+    public static void visit(PsiFile psiFile, BladeDirectiveElementType elementType, DirectiveParameterVisitor visitor) {
         psiFile.acceptChildren(new DirectivePsiRecursiveElementWalkingVisitor(visitor, elementType));
     }
 
-    private static void visitSectionOrYield(@NotNull final PsiFile psiFile, final DirectiveParameterVisitor visitor, @NotNull BladeDirectiveElementType... elementTypes) {
+    private static void visitSectionOrYield(final PsiFile psiFile, final DirectiveParameterVisitor visitor, BladeDirectiveElementType... elementTypes) {
         psiFile.acceptChildren(new DirectivePsiRecursiveElementWalkingVisitor(visitor, elementTypes));
     }
 
@@ -183,7 +178,7 @@ public class BladeTemplateUtil {
         return virtualFiles;
     }
 
-    private static void getExtendsImplementations(@NotNull Project project, @NotNull String templateName, @NotNull Set<VirtualFile> virtualFiles, int depth) {
+    private static void getExtendsImplementations(Project project, String templateName, Set<VirtualFile> virtualFiles, int depth) {
         if(depth-- <= 0) {
             return;
         }
@@ -200,7 +195,7 @@ public class BladeTemplateUtil {
         }, GlobalSearchScope.getScopeRestrictedByFileTypes(GlobalSearchScope.allScope(project), BladeFileType.INSTANCE));
     }
 
-    public static void visitUpPath(final PsiFile psiFile, int depth, final DirectiveParameterVisitor visitor, @NotNull BladeDirectiveElementType... elementTypes) {
+    public static void visitUpPath(final PsiFile psiFile, int depth, final DirectiveParameterVisitor visitor, BladeDirectiveElementType... elementTypes) {
         // simple secure recursive calls
         if(depth-- <= 0) {
             return;
@@ -224,8 +219,7 @@ public class BladeTemplateUtil {
      *
      * "foo.bar" => "foo", "bar"
      */
-    @NotNull
-    public static Collection<VirtualFile> resolveTemplate(@NotNull Project project, @NotNull String templateName, int offset) {
+    public static Collection<VirtualFile> resolveTemplate(Project project, String templateName, int offset) {
         Set<VirtualFile> files = new HashSet<>();
 
         // try to find a path pattern on current offset after path normalization
@@ -250,8 +244,7 @@ public class BladeTemplateUtil {
     /**
      * Normalize template path
      */
-    @NotNull
-    public static String normalizeTemplate(@NotNull String templateName) {
+    public static String normalizeTemplate(String templateName) {
         return templateName
             .replace("\\", "/")
             .replaceAll("/+", "/");
@@ -259,13 +252,11 @@ public class BladeTemplateUtil {
 
     private static class DirectivePsiRecursiveElementWalkingVisitor extends PsiRecursiveElementWalkingVisitor {
 
-        @NotNull
         private final BladeDirectiveElementType[] elementTypes;
 
-        @NotNull
         private final DirectiveParameterVisitor visitor;
 
-        DirectivePsiRecursiveElementWalkingVisitor(@NotNull DirectiveParameterVisitor visitor, @NotNull BladeDirectiveElementType... elementTypes) {
+        DirectivePsiRecursiveElementWalkingVisitor(DirectiveParameterVisitor visitor, BladeDirectiveElementType... elementTypes) {
             this.elementTypes = elementTypes;
             this.visitor = visitor;
         }
@@ -302,10 +293,10 @@ public class BladeTemplateUtil {
     }
 
     public interface DirectiveParameterVisitor {
-        void visit(@NotNull DirectiveParameterVisitorParameter parameter);
+        void visit(DirectiveParameterVisitorParameter parameter);
     }
 
-    public static Collection<Pair<String, PsiElement>> getViewTemplatesPairScope(@NotNull PsiElement psiElement) {
+    public static Collection<Pair<String, PsiElement>> getViewTemplatesPairScope(PsiElement psiElement) {
         Collection<Pair<String, PsiElement>> views = new ArrayList<>();
 
         psiElement.accept(new MyViewRecursiveElementWalkingVisitor(views));
@@ -318,7 +309,7 @@ public class BladeTemplateUtil {
      * "'foobar', []"
      */
     @Nullable
-    public static String getParameterFromParameterDirective(@NotNull String content) {
+    public static String getParameterFromParameterDirective(String content) {
         Matcher matcher = Pattern.compile("^\\s*['|\"]([^'\"]+)['|\"]").matcher(content);
 
         if(matcher.find()) {
@@ -336,8 +327,7 @@ public class BladeTemplateUtil {
      * "foo_blade.html.twig" => "foo_blade"
      * "foo_blade.php" => "foo_blade"
      */
-    @NotNull
-    public static String stripTemplateExtensions(@NotNull String filename) {
+    public static String stripTemplateExtensions(String filename) {
         if(filename.endsWith(".blade.php")) {
             filename = filename.substring(0, filename.length() - ".blade.php".length());
         } else if(filename.endsWith(".html.twig")) {

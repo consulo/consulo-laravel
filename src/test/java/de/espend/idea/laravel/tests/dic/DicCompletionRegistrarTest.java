@@ -1,6 +1,8 @@
 package de.espend.idea.laravel.tests.dic;
 
-import com.intellij.patterns.PlatformPatterns;
+import org.junit.jupiter.api.Test;
+
+import consulo.language.pattern.PlatformPatterns;
 import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
 import de.espend.idea.laravel.tests.LaravelLightCodeInsightFixtureTestCase;
@@ -22,6 +24,8 @@ public class DicCompletionRegistrarTest extends LaravelLightCodeInsightFixtureTe
         return "src/test/java/de/espend/idea/laravel/tests/dic/fixtures";
     }
 
+    @Test
+
     public void testCompletion() {
         assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +
                 "app('<caret>')",
@@ -39,6 +43,8 @@ public class DicCompletionRegistrarTest extends LaravelLightCodeInsightFixtureTe
             "foo"
         );
     }
+
+    @Test
 
     public void testNavigation() {
         assertNavigationMatch(PhpFileType.INSTANCE, "<?php\n" +

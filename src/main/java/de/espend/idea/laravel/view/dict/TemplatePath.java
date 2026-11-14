@@ -1,12 +1,11 @@
 package de.espend.idea.laravel.view.dict;
 
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.vfs.VfsUtil;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.util.xmlb.annotations.Attribute;
-import com.intellij.util.xmlb.annotations.Tag;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.project.Project;
+import consulo.virtualFileSystem.util.VirtualFileUtil;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.util.xml.serializer.annotation.Attribute;
+import consulo.util.xml.serializer.annotation.Tag;
+import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 
@@ -25,12 +24,12 @@ public class TemplatePath {
     public TemplatePath() {
     }
 
-    public TemplatePath(@NotNull String path, boolean customPath) {
+    public TemplatePath(String path, boolean customPath) {
         this.path = path;
         this.customPath = customPath;
     }
 
-    public TemplatePath(@NotNull String path, @Nullable String namespace, boolean customPath) {
+    public TemplatePath(String path, @Nullable String namespace, boolean customPath) {
         this(path, customPath);
         this.namespace = namespace;
     }
@@ -63,7 +62,7 @@ public class TemplatePath {
 
     @Nullable
     public VirtualFile getRelativePath(Project project) {
-        return VfsUtil.findRelativeFile(project.getBaseDir(), this.getPath().split("/"));
+        return VirtualFileUtil.findRelativeFile(project.getBaseDir(), this.getPath().split("/"));
     }
 
     public VirtualFile getDirectory() {
@@ -74,7 +73,7 @@ public class TemplatePath {
             return null;
         }
 
-        return VfsUtil.findFileByIoFile(file, true);
+        return VirtualFileUtil.findFileByIoFile(file, true);
     }
 
     public void setPath(String path) {
