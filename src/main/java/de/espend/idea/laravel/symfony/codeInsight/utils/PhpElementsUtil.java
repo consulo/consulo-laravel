@@ -1,30 +1,31 @@
 package de.espend.idea.laravel.symfony.codeInsight.utils;
 
-import consulo.project.Project;
-import consulo.util.lang.function.Condition;
-import consulo.language.pattern.PlatformPatterns;
-import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiReference;
-import consulo.language.psi.util.PsiElementFilter;
-import consulo.language.psi.util.PsiTreeUtil;
 import com.jetbrains.php.PhpIndex;
 import com.jetbrains.php.codeInsight.PhpCodeInsightUtil;
 import com.jetbrains.php.lang.parser.PhpElementTypes;
 import com.jetbrains.php.lang.patterns.PhpPatterns;
 import com.jetbrains.php.lang.psi.PhpPsiUtil;
 import com.jetbrains.php.lang.psi.elements.*;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.pattern.PlatformPatterns;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiReference;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.project.Project;
 import de.espend.idea.laravel.symfony.dic.MethodReferenceBag;
 import de.espend.idea.laravel.symfony.util.ParameterBag;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class PhpElementsUtil {
-
-    @Nullable
-    static public PhpClass getClassInterface(Project project, String className) {
-
+    static public @Nullable PhpClass getClassInterface(Project project, String className) {
         // api workaround for at least interfaces
         if(!className.startsWith("\\")) {
             className = "\\" + className;
@@ -34,10 +35,7 @@ public class PhpElementsUtil {
         return phpClasses.size() == 0 ? null : phpClasses.iterator().next();
     }
 
-
-    @Nullable
-    static public Method getClassMethod(Project project, String phpClassName, String methodName) {
-
+    static public @Nullable Method getClassMethod(Project project, String phpClassName, String methodName) {
         // we need here an each; because eg Command is non unique because phar file
         for(PhpClass phpClass: PhpIndex.getInstance(project).getClassesByFQN(phpClassName)) {
             Method method = getClassMethod(phpClass, methodName);
@@ -49,8 +47,7 @@ public class PhpElementsUtil {
         return null;
     }
 
-    @Nullable
-    static public Method getClassMethod(PhpClass phpClass, String methodName) {
+    static public @Nullable Method getClassMethod(PhpClass phpClass, String methodName) {
         for(Method method: phpClass.getMethods()) {
             if(method.getName().equals(methodName)) {
                 return method;
@@ -60,7 +57,6 @@ public class PhpElementsUtil {
     }
 
     static public Collection<PhpClass> getClassesOrInterfaces(Project project, String className) {
-
         // api workaround for at least interfaces
         if(!className.startsWith("\\")) {
             className = "\\" + className;
@@ -69,14 +65,11 @@ public class PhpElementsUtil {
         return PhpIndex.getInstance(project).getAnyByFQN(className);
     }
 
-    @Nullable
-    public static MethodReferenceBag getMethodParameterReferenceBag(PsiElement psiElement) {
+    public static @Nullable MethodReferenceBag getMethodParameterReferenceBag(PsiElement psiElement) {
         return getMethodParameterReferenceBag(psiElement, -1);
     }
 
-    @Nullable
-    public static MethodReferenceBag getMethodParameterReferenceBag(PsiElement psiElement, int wantIndex) {
-
+    public static @Nullable MethodReferenceBag getMethodParameterReferenceBag(PsiElement psiElement, int wantIndex) {
         PsiElement variableContext = psiElement.getContext();
         if(!(variableContext instanceof ParameterList)) {
             return null;
@@ -97,24 +90,18 @@ public class PhpElementsUtil {
         }
 
         return new MethodReferenceBag(parameterList, (MethodReference) parameterList.getContext(), currentIndex);
-
     }
 
     public static boolean isFunctionReference(PsiElement psiElement, int wantIndex, String... funcName) {
-
-        PsiElement variableContext = psiElement.getContext();
-        if(!(variableContext instanceof ParameterList)) {
+        if(!(psiElement.getContext() instanceof ParameterList parameterList)) {
             return false;
         }
 
-        ParameterList parameterList = (ParameterList) variableContext;
-        PsiElement context = parameterList.getContext();
-        if (!(context instanceof FunctionReference)) {
+        if (!(parameterList.getContext() instanceof FunctionReference functionRef)) {
             return false;
         }
 
-        FunctionReference methodReference = (FunctionReference) context;
-        String name = methodReference.getName();
+        String name = functionRef.getName();
 
         if(name == null || !Arrays.asList(funcName).contains(name)) {
             return false;
@@ -126,17 +113,13 @@ public class PhpElementsUtil {
         }
 
         return !(wantIndex >= 0 && currentIndex.getIndex() != wantIndex);
-
     }
 
-    @Nullable
-    public static ParameterBag getCurrentParameterIndex(PsiElement psiElement) {
-
-        if (!(psiElement.getContext() instanceof ParameterList)) {
+    public static @Nullable ParameterBag getCurrentParameterIndex(PsiElement psiElement) {
+        if (!(psiElement.getContext() instanceof ParameterList parameterList)) {
             return null;
         }
 
-        ParameterList parameterList = (ParameterList) psiElement.getContext();
         if (!(parameterList.getContext() instanceof ParameterListOwner)) {
             return null;
         }
@@ -144,8 +127,7 @@ public class PhpElementsUtil {
         return getCurrentParameterIndex(parameterList.getParameters(), psiElement);
     }
 
-    @Nullable
-    public static ParameterBag getCurrentParameterIndex(PsiElement[] parameters, PsiElement parameter) {
+    public static @Nullable ParameterBag getCurrentParameterIndex(PsiElement[] parameters, PsiElement parameter) {
         int i;
         for(i = 0; i < parameters.length; i = i + 1) {
             if(parameters[i].equals(parameter)) {
@@ -156,9 +138,8 @@ public class PhpElementsUtil {
         return null;
     }
 
-    @Nullable
-    public static PsiElement[] getMethodParameterReferences(Method method, int parameterIndex) {
-
+    @RequiredReadAction
+    public static PsiElement @Nullable [] getMethodParameterReferences(Method method, int parameterIndex) {
         // we dont have a parameter on resolved method
         Parameter[] parameters = method.getParameters();
         if(parameters.length == 0 || parameterIndex >= parameters.length) {
@@ -166,64 +147,48 @@ public class PhpElementsUtil {
         }
 
         final String tempVariableName = parameters[parameterIndex].getName();
-        return PsiTreeUtil.collectElements(method.getLastChild(), new PsiElementFilter() {
-            @Override
-            public boolean isAccepted(PsiElement element) {
-                return element instanceof Variable && tempVariableName.equals(((Variable) element).getName());
-            }
-        });
-
+        return PsiTreeUtil.collectElements(
+            method.getLastChild(),
+            element -> element instanceof Variable variable && tempVariableName.equals(variable.getName())
+        );
     }
 
-    @Nullable
-    public static ArrayCreationExpression getCompletableArrayCreationElement(PsiElement psiElement) {
-
+    @RequiredReadAction
+    public static @Nullable ArrayCreationExpression getCompletableArrayCreationElement(PsiElement psiElement) {
         // array('<test>' => '')
         if(PhpPatterns.psiElement(PhpElementTypes.ARRAY_KEY).accepts(psiElement.getContext())) {
             PsiElement arrayKey = psiElement.getContext();
-            if(arrayKey != null) {
-                PsiElement arrayHashElement = arrayKey.getContext();
-                if(arrayHashElement instanceof ArrayHashElement) {
-                    PsiElement arrayCreationExpression = arrayHashElement.getContext();
-                    if(arrayCreationExpression instanceof ArrayCreationExpression) {
-                        return (ArrayCreationExpression) arrayCreationExpression;
-                    }
-                }
+            if (arrayKey != null && arrayKey.getContext() instanceof ArrayHashElement arrayHashElement
+                && arrayHashElement.getContext() instanceof ArrayCreationExpression arrayCreationExpression) {
+                return arrayCreationExpression;
             }
-
         }
 
         // on array creation key dont have value, so provide completion here also
         // array('foo' => 'bar', '<test>')
         if(PhpPatterns.psiElement(PhpElementTypes.ARRAY_VALUE).accepts(psiElement.getContext())) {
             PsiElement arrayKey = psiElement.getContext();
-            if(arrayKey != null) {
-                PsiElement arrayCreationExpression = arrayKey.getContext();
-                if(arrayCreationExpression instanceof ArrayCreationExpression) {
-                    return (ArrayCreationExpression) arrayCreationExpression;
-                }
-
+            if (arrayKey != null && arrayKey.getContext() instanceof ArrayCreationExpression arrayCreationExpression) {
+                return arrayCreationExpression;
             }
-
         }
 
         return null;
     }
 
-    @Nullable
-    public static String getStringValue(@Nullable PsiElement psiElement) {
+    @RequiredReadAction
+    public static @Nullable String getStringValue(@Nullable PsiElement psiElement) {
         return getStringValue(psiElement, 0);
     }
 
-    @Nullable
-    private static String getStringValue(@Nullable PsiElement psiElement, int depth) {
-
+    @RequiredReadAction
+    private static @Nullable String getStringValue(@Nullable PsiElement psiElement, int depth) {
         if(psiElement == null || ++depth > 5) {
             return null;
         }
 
-        if(psiElement instanceof StringLiteralExpression) {
-            String resolvedString = ((StringLiteralExpression) psiElement).getContents();
+        if(psiElement instanceof StringLiteralExpression literal) {
+            String resolvedString = literal.getContents();
             if(StringUtils.isEmpty(resolvedString)) {
                 return null;
             }
@@ -231,61 +196,44 @@ public class PhpElementsUtil {
             return resolvedString;
         }
 
-        if(psiElement instanceof Field) {
-            return getStringValue(((Field) psiElement).getDefaultValue(), depth);
+        if(psiElement instanceof Field field) {
+            return getStringValue(field.getDefaultValue(), depth);
         }
 
         if(psiElement instanceof PhpReference) {
-
             PsiReference psiReference = psiElement.getReference();
             if(psiReference == null) {
                 return null;
             }
 
             PsiElement ref = psiReference.resolve();
-            if(ref instanceof PhpReference) {
-                return getStringValue(psiElement, depth);
+            if (ref instanceof PhpReference || ref instanceof Field) {
+                return getStringValue(ref, depth);
             }
-
-            if(ref instanceof Field) {
-                PsiElement resolved = ((Field) ref).getDefaultValue();
-
-                if(resolved instanceof StringLiteralExpression) {
-                    return ((StringLiteralExpression) resolved).getContents();
-                }
-            }
-
         }
 
         return null;
-
     }
 
-
-    @Nullable
-    static public PhpPsiElement getArrayValue(ArrayCreationExpression arrayCreationExpression, String name) {
-
+    static public @Nullable PhpPsiElement getArrayValue(ArrayCreationExpression arrayCreationExpression, String name) {
         for(ArrayHashElement arrayHashElement: arrayCreationExpression.getHashElements()) {
             PhpPsiElement child = arrayHashElement.getKey();
-            if(child instanceof StringLiteralExpression) {
-                if(((StringLiteralExpression) child).getContents().equals(name)) {
-                    return arrayHashElement.getValue();
-                }
+            if (child instanceof StringLiteralExpression literal && literal.getContents().equals(name)) {
+                return arrayHashElement.getValue();
             }
         }
 
         return null;
     }
 
-    @Nullable
-    static public String getArrayValueString(ArrayCreationExpression arrayCreationExpression, String name) {
+    static public @Nullable String getArrayValueString(ArrayCreationExpression arrayCreationExpression, String name) {
         PhpPsiElement phpPsiElement = getArrayValue(arrayCreationExpression, name);
         if(phpPsiElement == null) {
             return null;
         }
 
-        if(phpPsiElement instanceof StringLiteralExpression) {
-            return ((StringLiteralExpression) phpPsiElement).getContents();
+        if(phpPsiElement instanceof StringLiteralExpression literal) {
+            return literal.getContents();
         }
 
         return null;
@@ -297,14 +245,13 @@ public class PhpElementsUtil {
      * ['foo' => $bar]
      */
     static public Map<String, PsiElement> getArrayValueMap(ArrayCreationExpression arrayCreationExpression) {
-        Map<String, PsiElement> keys = new HashMap<String, PsiElement>();
+        Map<String, PsiElement> keys = new HashMap<>();
 
         for(ArrayHashElement arrayHashElement: arrayCreationExpression.getHashElements()) {
-            PhpPsiElement child = arrayHashElement.getKey();
-            if(child instanceof StringLiteralExpression) {
+            if(arrayHashElement.getKey() instanceof StringLiteralExpression literal) {
                 PhpPsiElement value = arrayHashElement.getValue();
                 if(value != null) {
-                    keys.put(((StringLiteralExpression) child).getContents(), value);
+                    keys.put(literal.getContents(), value);
                 }
             }
         }
@@ -318,6 +265,7 @@ public class PhpElementsUtil {
      *
      * ["value", "value2"]
      */
+    @RequiredReadAction
     static public Set<String> getArrayValuesAsString(ArrayCreationExpression arrayCreationExpression) {
         return getArrayValuesAsMap(arrayCreationExpression).keySet();
     }
@@ -327,19 +275,17 @@ public class PhpElementsUtil {
      *
      * ["value", "value2"]
      */
+    @RequiredReadAction
     static public Map<String, PsiElement> getArrayValuesAsMap(ArrayCreationExpression arrayCreationExpression) {
+        List<PsiElement> arrayValues = PhpPsiUtil.getChildren(
+            arrayCreationExpression,
+            psiElement -> psiElement.getNode().getElementType() == PhpElementTypes.ARRAY_VALUE
+        );
 
-        List<PsiElement> arrayValues = PhpPsiUtil.getChildren(arrayCreationExpression, new Condition<PsiElement>() {
-            @Override
-            public boolean value(PsiElement psiElement) {
-                return psiElement.getNode().getElementType() == PhpElementTypes.ARRAY_VALUE;
-            }
-        });
-
-        Map<String, PsiElement> keys = new HashMap<String, PsiElement>();
+        Map<String, PsiElement> keys = new HashMap<>();
         for (PsiElement child : arrayValues) {
             String stringValue = PhpElementsUtil.getStringValue(child.getFirstChild());
-            if(stringValue != null && StringUtils.isNotBlank(stringValue)) {
+            if(StringUtils.isNotBlank(stringValue)) {
                 keys.put(stringValue, child);
             }
         }
@@ -352,8 +298,8 @@ public class PhpElementsUtil {
      * $this->methodName(SERVICE::NAME)
      * $this->methodName($this->name)
      */
+    @RequiredReadAction
     static public boolean isMethodWithFirstStringOrFieldReference(PsiElement psiElement, String... methodName) {
-
         if(!PlatformPatterns
             .psiElement(PhpElementTypes.METHOD_REFERENCE)
             .withChild(PlatformPatterns
@@ -374,6 +320,7 @@ public class PhpElementsUtil {
         return null != methodRefName && Arrays.asList(methodName).contains(methodRefName);
     }
 
+    @RequiredReadAction
     public static Map<String, String> getUseImports(PsiElement element) {
         // search for use alias in local file
         final Map<String, String> useImports = new HashMap<>();
@@ -405,6 +352,7 @@ public class PhpElementsUtil {
      * @param className base class name
      * @return Canonized full class name
      */
+    @RequiredReadAction
     public static String getFullClassName(PsiElement element, String className) {
         Map<String, String> useImports = PhpElementsUtil.getUseImports(element);
 
@@ -420,11 +368,10 @@ public class PhpElementsUtil {
     /**
      * Foobar::class => "Foobar"
      */
-    @Nullable
-    public static String getClassConstantFqn(MemberReference value) {
-        PhpExpression classReference = value.getClassReference();
-        if(classReference instanceof PhpReference) {
-            String fqn = ((PhpReference) classReference).getFQN();
+    @RequiredReadAction
+    public static @Nullable String getClassConstantFqn(MemberReference value) {
+        if(value.getClassReference() instanceof PhpReference ref) {
+            String fqn = ref.getFQN();
             if(StringUtils.isNotBlank(fqn)) {
                 return StringUtils.stripStart(fqn, "\\");
             }

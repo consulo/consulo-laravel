@@ -1,24 +1,21 @@
 package de.espend.idea.laravel.stub.processor;
 
-import consulo.project.Project;
-import consulo.language.psi.scope.GlobalSearchScope;
-import consulo.application.util.function.Processor;
-import consulo.language.psi.stub.FileBasedIndex;
 import consulo.index.io.ID;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.language.psi.stub.FileBasedIndex;
+import consulo.project.Project;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
-public class CollectProjectUniqueKeys implements Processor<String> {
-
+public class CollectProjectUniqueKeys implements Predicate<String> {
     private final Project project;
-
     private final ID id;
-
     private final Set<String> stringSet;
 
     public CollectProjectUniqueKeys(Project project, ID id) {
@@ -28,7 +25,7 @@ public class CollectProjectUniqueKeys implements Processor<String> {
     }
 
     @Override
-    public boolean process(String s) {
+    public boolean test(String s) {
         this.stringSet.add(s);
         return true;
     }
